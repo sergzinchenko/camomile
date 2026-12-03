@@ -8,8 +8,8 @@
       "description": "Корпоративный Confluence Server или Data Center через REST API: поиск, чтение, правка страниц, метки, комментарии и вложения",
       "password": "camomile-confluence",
       "minRelease": 38,
-      "version": "1.0.0",
-      "file": "confluence-1.0.0.json",
+      "version": "1.1.0",
+      "file": "confluence-1.1.0.json",
       "readme": "confluence.md",
       "signed": true,
       "toolFolder": "Confluence",
@@ -55,6 +55,18 @@
             "confluence_delete_page",
             "confluence_labels",
             "confluence_comments"
+          ]
+        },
+        {
+          "dir": "03-knowledge",
+          "id": "skill_cf_knowledge",
+          "name": "Confluence: база знаний",
+          "icon": "🧠",
+          "version": "1.0.0",
+          "description": "Перенос страниц Confluence в базу знаний агента: список страниц с версиями и полный текст для локального поиска",
+          "tools": [
+            "confluence_kb_list",
+            "confluence_kb_fetch"
           ]
         }
       ],
@@ -310,8 +322,8 @@
       "description": "Корпоративная xWiki через REST API: поиск, чтение, правка и история страниц, комментарии, вложения, объекты и таблицы LiveTable",
       "password": "camomile-xwiki",
       "minRelease": 38,
-      "version": "1.0.0",
-      "file": "xwiki-1.0.0.json",
+      "version": "1.1.0",
+      "file": "xwiki-1.1.0.json",
       "readme": "xwiki.md",
       "signed": true,
       "toolFolder": "xWiki",
@@ -370,6 +382,18 @@
           "tools": [
             "xwiki_classes",
             "xwiki_livetable"
+          ]
+        },
+        {
+          "dir": "04-knowledge",
+          "id": "skill_xw_knowledge",
+          "name": "xWiki: база знаний",
+          "icon": "🧠",
+          "version": "1.0.0",
+          "description": "Перенос страниц xWiki в базу знаний агента: список страниц и полный текст для локального поиска",
+          "tools": [
+            "xwiki_kb_list",
+            "xwiki_kb_fetch"
           ]
         }
       ],

@@ -1,0 +1,80 @@
+{
+  "format": "camomile-strategy-v1",
+  "id": "user-strategy-guide-incident-triage",
+  "revision": 1,
+  "name": "Учебная: триаж заявки с уточнением",
+  "description": "Модель извлекает факты, человек при необходимости уточняет масштаб, правила выбирают маршрут.",
+  "start": "extract",
+  "limits": { "llm": 2, "tools": 1, "visits": 12, "seconds": 180, "depth": 1 },
+  "nodes": [
+    {
+      "id": "extract", "type": "llm", "maxVisits": 1, "model": "planner",
+      "prompt": "Извлеки факты из описания учебной заявки. Верни строго JSON. В summary кратко перескажи явную проблему. Для impact используй blocked, если заявитель прямо говорит, что работа заблокирована и обхода нет, workaround, если описан рабочий обход, иначе unknown. Поле scope указывай только при явном охвате: Один пользователь или Несколько пользователей. При неизвестном охвате не добавляй scope. Не придумывай факты и не назначай маршрут.",
+      "input": { "$ref": "request" },
+      "schema": {
+        "type": "object", "required": ["summary", "impact"], "additionalProperties": false,
+        "properties": {
+          "summary": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "impact": { "type": "string", "enum": ["blocked", "workaround", "unknown"] },
+          "scope": { "type": "string", "enum": ["Один пользователь", "Несколько пользователей"] }
+        }
+      },
+      "next": "hasScope"
+    },
+    {
+      "id": "hasScope", "type": "branch", "maxVisits": 1,
+      "condition": { "op": "exists", "args": [{ "$ref": "nodes.extract.scope" }] },
+      "yes": "routeKnown", "no": "askScope"
+    },
+    {
+      "id": "routeKnown", "type": "branch", "maxVisits": 1,
+      "condition": { "op": "all", "args": [
+        { "op": "eq", "args": [{ "$ref": "nodes.extract.scope" }, "Несколько пользователей"] },
+        { "op": "eq", "args": [{ "$ref": "nodes.extract.impact" }, "blocked"] }
+      ] },
+      "yes": "urgentKnown", "no": "regularKnown"
+    },
+    {
+      "id": "askScope", "type": "human", "maxVisits": 1,
+      "prompt": "В описании нет масштаба сбоя. Кого он затронул?",
+      "choices": ["Один пользователь", "Несколько пользователей", "Пока неизвестно"],
+      "next": "answeredScope"
+    },
+    {
+      "id": "answeredScope", "type": "branch", "maxVisits": 1,
+      "condition": { "op": "any", "args": [
+        { "op": "eq", "args": [{ "$ref": "nodes.askScope" }, "Один пользователь"] },
+        { "op": "eq", "args": [{ "$ref": "nodes.askScope" }, "Несколько пользователей"] }
+      ] },
+      "yes": "routeClarified", "no": "needsScope"
+    },
+    {
+      "id": "routeClarified", "type": "branch", "maxVisits": 1,
+      "condition": { "op": "all", "args": [
+        { "op": "eq", "args": [{ "$ref": "nodes.askScope" }, "Несколько пользователей"] },
+        { "op": "eq", "args": [{ "$ref": "nodes.extract.impact" }, "blocked"] }
+      ] },
+      "yes": "urgentClarified", "no": "regularClarified"
+    },
+    {
+      "id": "urgentKnown", "type": "end", "maxVisits": 1,
+      "value": { "маршрут": "Дежурный", "сводка": { "$ref": "nodes.extract.summary" }, "масштаб": { "$ref": "nodes.extract.scope" }, "источник_масштаба": "Описание" }
+    },
+    {
+      "id": "regularKnown", "type": "end", "maxVisits": 1,
+      "value": { "маршрут": "Обычная очередь", "сводка": { "$ref": "nodes.extract.summary" }, "масштаб": { "$ref": "nodes.extract.scope" }, "источник_масштаба": "Описание" }
+    },
+    {
+      "id": "urgentClarified", "type": "end", "maxVisits": 1,
+      "value": { "маршрут": "Дежурный", "сводка": { "$ref": "nodes.extract.summary" }, "масштаб": { "$ref": "nodes.askScope" }, "источник_масштаба": "Уточнение" }
+    },
+    {
+      "id": "regularClarified", "type": "end", "maxVisits": 1,
+      "value": { "маршрут": "Обычная очередь", "сводка": { "$ref": "nodes.extract.summary" }, "масштаб": { "$ref": "nodes.askScope" }, "источник_масштаба": "Уточнение" }
+    },
+    {
+      "id": "needsScope", "type": "end", "maxVisits": 1,
+      "value": { "маршрут": "Нужны данные", "сводка": { "$ref": "nodes.extract.summary" }, "уточнить": "Сколько пользователей затронуто?" }
+    }
+  ]
+}

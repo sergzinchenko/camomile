@@ -43,8 +43,9 @@
 | Confluence: серверы | 1.0.0 | Справочник серверов Confluence, текущий сервер для всех чатов, вход токеном, паролем или Windows, проверка связи | `confluence_system` (запись), `confluence_status` (чтение) |
 | Confluence: чтение | 1.0.0 | Пространства, страницы, поиск и чтение Confluence, вложения в загрузки | `confluence_list_spaces` (чтение), `confluence_list_pages` (чтение), `confluence_search` (чтение), `confluence_get_page` (чтение), `confluence_attachments` (запись) |
 | Confluence: правка | 1.0.0 | Создание, правка и удаление страниц Confluence, метки, комментарии, преобразование разметки | `confluence_convert_markup` (чтение), `confluence_create_page` (запись), `confluence_update_page` (запись), `confluence_delete_page` (удаление), `confluence_labels` (запись), `confluence_comments` (запись) |
+| Confluence: база знаний | 1.0.0 | Перенос страниц Confluence в базу знаний агента: список страниц с версиями и полный текст для локального поиска | `confluence_kb_list` (чтение), `confluence_kb_fetch` (чтение) |
 
-Пакет 1.0.0, архив `confluence-1.0.0.json`. Из поставки ставятся отмеченные навыки, импортом архива — все навыки пакета.
+Пакет 1.1.0, архив `confluence-1.1.0.json`. Из поставки ставятся отмеченные навыки, импортом архива — все навыки пакета.
 
 ## Данные
 

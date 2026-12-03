@@ -1,0 +1,47 @@
+{
+  "format": "camomile-strategy-v1",
+  "id": "user-strategy-guide-draft-review",
+  "revision": 1,
+  "name": "Учебная: черновик и проверка с развилкой",
+  "description": "Черновик, структурированный вердикт и одна доработка при необходимости.",
+  "start": "draft",
+  "limits": { "llm": 8, "tools": 2, "visits": 15, "seconds": 360, "depth": 1 },
+  "nodes": [
+    {
+      "id": "draft",
+      "type": "llm",
+      "maxVisits": 1,
+      "model": "executor",
+      "prompt": "Составь короткий черновик на русском языке по запросу. Сохрани только указанные в запросе факты. Для отсутствующих деталей используй нейтральные формулировки.",
+      "input": { "$ref": "request" },
+      "next": "review"
+    },
+    {
+      "id": "review",
+      "type": "llm",
+      "maxVisits": 1,
+      "model": "review",
+      "prompt": "Сверь черновик с запросом. Если черновик пригоден, верни ok: true и кратко объясни почему в remarks. Если есть существенное отклонение или выдуманный факт, верни ok: false и перечисли нужные правки в remarks. Верни только объект с этими двумя полями.",
+      "input": { "request": { "$ref": "request" }, "draft": { "$ref": "nodes.draft" } },
+      "schema": {
+        "type": "object",
+        "properties": { "ok": { "type": "boolean" }, "remarks": { "type": "string", "maxLength": 1500 } },
+        "required": ["ok", "remarks"],
+        "additionalProperties": false
+      },
+      "next": "choose"
+    },
+    { "id": "choose", "type": "branch", "maxVisits": 1, "condition": { "op": "eq", "args": [{ "$ref": "nodes.review.ok" }, true] }, "yes": "acceptDraft", "no": "revise" },
+    {
+      "id": "revise",
+      "type": "llm",
+      "maxVisits": 1,
+      "model": "executor",
+      "prompt": "Исправь черновик по обоснованным замечаниям. Используй только факты из исходного запроса. Верни готовый текст.",
+      "input": { "request": { "$ref": "request" }, "draft": { "$ref": "nodes.draft" }, "remarks": { "$ref": "nodes.review.remarks" } },
+      "next": "acceptRevision"
+    },
+    { "id": "acceptDraft", "type": "end", "maxVisits": 1, "value": { "$ref": "nodes.draft" } },
+    { "id": "acceptRevision", "type": "end", "maxVisits": 1, "value": { "$ref": "nodes.revise" } }
+  ]
+}

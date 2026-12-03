@@ -1,0 +1,83 @@
+{
+  "format": "camomile-strategy-v1",
+  "id": "user-strategy-guide-invoice-reconciliation",
+  "revision": 1,
+  "name": "Учебная: сверка счёта и лимита",
+  "description": "Два расчёта, сверка с накладной и отдельное согласование суммы свыше 1000 рублей.",
+  "start": "askInvoice",
+  "limits": { "llm": 1, "tools": 2, "visits": 12, "seconds": 120, "depth": 1 },
+  "nodes": [
+    {
+      "id": "askInvoice", "type": "human", "maxVisits": 1,
+      "prompt": "Введите выражение для суммы счёта в целых рублях, например 250 * 3 + 100.",
+      "next": "invoiceTotal"
+    },
+    {
+      "id": "invoiceTotal", "type": "tool", "maxVisits": 1, "tool": "calculator",
+      "args": { "expression": { "$ref": "nodes.askInvoice" } },
+      "inputSchema": {
+        "type": "object", "required": ["expression"], "additionalProperties": false,
+        "properties": { "expression": { "type": "string", "minLength": 1, "maxLength": 120 } }
+      },
+      "resultSchema": {
+        "type": "object", "required": ["result"],
+        "properties": { "result": { "type": "integer", "minimum": 0, "maximum": 1000000 } }
+      },
+      "next": "askLedger"
+    },
+    {
+      "id": "askLedger", "type": "human", "maxVisits": 1,
+      "prompt": "Введите контрольную сумму из накладной в целых рублях, например 850.",
+      "next": "ledgerTotal"
+    },
+    {
+      "id": "ledgerTotal", "type": "tool", "maxVisits": 1, "tool": "calculator",
+      "args": { "expression": { "$ref": "nodes.askLedger" } },
+      "inputSchema": {
+        "type": "object", "required": ["expression"], "additionalProperties": false,
+        "properties": { "expression": { "type": "string", "minLength": 1, "maxLength": 120 } }
+      },
+      "resultSchema": {
+        "type": "object", "required": ["result"],
+        "properties": { "result": { "type": "integer", "minimum": 0, "maximum": 1000000 } }
+      },
+      "next": "sameTotal"
+    },
+    {
+      "id": "sameTotal", "type": "branch", "maxVisits": 1,
+      "condition": { "op": "eq", "args": [{ "$ref": "nodes.invoiceTotal.result" }, { "$ref": "nodes.ledgerTotal.result" }] },
+      "yes": "withinLimit", "no": "mismatch"
+    },
+    {
+      "id": "withinLimit", "type": "branch", "maxVisits": 1,
+      "condition": { "op": "lte", "args": [{ "$ref": "nodes.invoiceTotal.result" }, 1000] },
+      "yes": "within", "no": "askException"
+    },
+    {
+      "id": "askException", "type": "human", "maxVisits": 1,
+      "prompt": "Суммы совпали, но превышен учебный лимит 1000 рублей. Согласовать исключение?",
+      "choices": ["Согласовать", "Вернуть на проверку"], "next": "chooseException"
+    },
+    {
+      "id": "chooseException", "type": "branch", "maxVisits": 1,
+      "condition": { "op": "eq", "args": [{ "$ref": "nodes.askException" }, "Согласовать"] },
+      "yes": "exception", "no": "returned"
+    },
+    {
+      "id": "mismatch", "type": "end", "maxVisits": 1,
+      "value": { "решение": "Суммы расходятся", "счёт_руб": { "$ref": "nodes.invoiceTotal.result" }, "накладная_руб": { "$ref": "nodes.ledgerTotal.result" } }
+    },
+    {
+      "id": "within", "type": "end", "maxVisits": 1,
+      "value": { "решение": "Сверено в пределах лимита", "сумма_руб": { "$ref": "nodes.invoiceTotal.result" }, "лимит_руб": 1000 }
+    },
+    {
+      "id": "exception", "type": "end", "maxVisits": 1,
+      "value": { "решение": "Исключение согласовано", "сумма_руб": { "$ref": "nodes.invoiceTotal.result" }, "лимит_руб": 1000 }
+    },
+    {
+      "id": "returned", "type": "end", "maxVisits": 1,
+      "value": { "решение": "Возврат на проверку", "сумма_руб": { "$ref": "nodes.invoiceTotal.result" }, "лимит_руб": 1000 }
+    }
+  ]
+}

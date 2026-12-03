@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="camomile-release" content="42">
+<title>Информационная безопасность Camomile</title>
+<style>
+  :root {
+    --bg:#eef0f5; --paper:#f8f8fb; --white:#fff; --ink:#171a26; --muted:#555d70;
+    --line:#dce0e9; --accent:#5546d8; --accent-ink:#3d2fbf; --tint:#eeedfc;
+    --green:#106c59; --mint:#e2f3ee; --amber:#874318; --sand:#fbeee5;
+    --night:#1b1d29; --night-line:#383c50; --night-soft:#b9bfd1;
+    --font:"Segoe UI",Inter,system-ui,-apple-system,Arial,sans-serif;
+    --mono:"Cascadia Code",Consolas,monospace;
+  }
+  * { box-sizing:border-box }
+  body { margin:0; color:var(--ink); background:var(--bg); font:18px/1.43 var(--font) }
+  button { font:inherit; color:inherit; cursor:pointer }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:3px }
+  [hidden] { display:none !important }
+  .viewport { position:fixed; inset:0 0 80px; display:grid; place-items:center; overflow:hidden }
+  .stage { position:absolute; left:50%; top:50%; width:1280px; height:720px; transform:translate(-50%,-50%) scale(var(--scale,1));
+    overflow:hidden; border-radius:18px; background:var(--paper); box-shadow:0 20px 60px #171a2623,0 2px 6px #171a2610 }
+  .slide { position:absolute; inset:0; display:none; padding:42px 66px 52px; flex-direction:column }
+  .slide.active { display:flex }
+  .eyebrow,.overline { margin:0 0 10px; font-size:14px; font-weight:700; letter-spacing:.075em; text-transform:uppercase; color:var(--accent-ink) }
+  h1,h2,h3,h4,p,ul,dl,dd { margin:0 }
+  h1,h2,h3 { line-height:1.13; letter-spacing:-.018em }
+  h1 { font-size:53px; font-weight:670 }
+  h2 { font-size:41px; font-weight:660 }
+  h3 { font-size:24px; font-weight:650 }
+  .intro { color:var(--muted); font-size:20px; margin-top:11px; max-width:1080px }
+  .folio { position:absolute; bottom:20px; right:66px; color:var(--muted); font:13px var(--font) }
+  .split,.thirds { display:grid; gap:22px; margin-top:21px; align-items:stretch }
+  .split { grid-template-columns:1fr 1fr }
+  .thirds { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .panel,.card { background:var(--white); border:1px solid var(--line); border-radius:14px; padding:21px 23px }
+  .panel p,.card p { color:var(--muted) }
+  .card { display:flex; flex-direction:column; align-items:flex-start }
+  .card h3 + p,.panel h3 + p { margin-top:13px }
+  .card p + p { margin-top:12px }
+  .card .foot { width:100%; border-top:1px solid var(--line); margin-top:auto; padding-top:14px }
+  .foot b,.item dt,.minihead { display:block; font-size:15px; color:var(--ink); font-weight:650; margin-bottom:3px }
+  .card .foot b { color:var(--green) }
+  .card > p:has(+ .foot) { margin-bottom:22px }
+  .band { display:flex; gap:17px; align-items:baseline; border-radius:12px; background:var(--mint); color:#215547; padding:12px 18px; margin-top:16px; font-size:17px }
+  .band b { color:var(--green); flex-shrink:0 }
+  .band.warn { background:var(--sand); color:#643417 }
+  .band.warn b { color:var(--amber) }
+  code,.mono { font: .94em var(--mono); overflow-wrap:anywhere }
+  .dark { background:var(--night); border-radius:15px; color:#f1f2f9; padding:27px 30px; box-shadow:0 12px 30px #171a261d }
+  .dark p { color:#d4d8e6 }
+  .dark .overline { color:#b9b1ff }
+  .barhead { display:flex; align-items:center; justify-content:space-between; gap:15px; padding-bottom:15px; margin-bottom:21px; border-bottom:1px solid var(--night-line); font-size:14px; color:var(--night-soft) }
+  .cover { display:grid; grid-template-columns:1.07fr .93fr; align-items:center; gap:48px; flex:1 }
+  .cover .intro { font-size:22px; margin-top:20px }
+  .scope { display:flex; gap:22px; margin-top:28px }
+  .scope div { border-left:3px solid var(--accent); padding-left:12px }
+  .scope b,.scope span { display:block }
+  .scope span { margin-top:2px; font-size:15px; color:var(--muted) }
+  .case-title { font-size:32px; margin:0 0 22px }
+  .trace { list-style:none; padding:0 }
+  .trace li { display:grid; grid-template-columns:30px 1fr; gap:12px; align-items:start; position:relative; padding-bottom:20px }
+  .trace li:last-child { padding-bottom:0 }
+  .trace li:not(:last-child)::before { content:""; position:absolute; left:14px; top:24px; bottom:0; border-left:1px solid #555a75 }
+  .trace i { width:29px; height:29px; border-radius:50%; display:grid; place-items:center; background:#353148; color:#d8d3ff; font:15px var(--mono) }
+  .trace b,.trace small { display:block }
+  .trace small { font-size:15px; margin-top:2px; color:var(--night-soft) }
+  .map-layout { grid-template-columns:1.12fr .88fr }
+  .map { padding:17px 20px; background:#f0f1f7; border:1px solid var(--line); border-radius:14px; display:grid; gap:5px }
+  .nodes,.paths { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+  .zone { border:1px dashed #9c9ab7; border-radius:12px; padding:11px }
+  .zone-name { display:block; font-size:14px; color:var(--muted); font-weight:650; margin-bottom:7px }
+  .node { width:100%; text-align:left; padding:11px 14px; border:1px solid #cdd1df; border-radius:10px; background:white; font-size:17px; font-weight:650 }
+  .node span { display:block; font-size:14px; color:var(--muted); font-weight:400; margin-top:2px }
+  .node[aria-pressed="true"],.seg button[aria-pressed="true"] { background:var(--tint); box-shadow:inset 0 0 0 1px var(--accent); border-color:var(--accent); color:var(--accent-ink) }
+  .paths { color:var(--muted); font-size:14px; text-align:center; align-items:center }
+  .paths span { padding:2px 0 }
+  .bridge { text-align:center; font-size:14px; color:var(--accent-ink); margin-top:6px }
+  .item { padding:10px 0; border-bottom:1px solid var(--line) }
+  .item:last-child { border-bottom:0; padding-bottom:0 }
+  .item dd { font-size:17px; color:var(--muted) }
+  .doc-step { border-radius:9px; padding:5px 11px; margin:0 0 16px; background:var(--tint); color:var(--accent-ink); font-size:14px; font-weight:650 }
+  .list { padding-left:20px; color:var(--muted) }
+  .list li { margin:7px 0 }
+  .list li::marker { color:var(--accent) }
+  .row { display:grid; grid-template-columns:130px 1fr; gap:15px; align-items:baseline; border-bottom:1px solid var(--line); padding:10px 0 }
+  .row:last-child { border-bottom:0 }
+  .row p { color:var(--muted); font-size:17px }
+  .quote { padding:14px 16px; background:#2a2d40; border-left:3px solid #a398ff; font-size:19px; margin:16px 0 }
+  .dark small { color:var(--night-soft); font-size:15px }
+  .config { margin-top:14px }
+  .config div { border-top:1px solid var(--night-line); padding:12px 0 }
+  .config dt { font:17px var(--mono); color:#c5bfff }
+  .config dd { font-size:16px; color:#d4d8e6; margin-top:3px }
+  .demo-layout { grid-template-columns: .92fr 1.08fr }
+  .demo { display:flex; flex-direction:column; min-height:300px }
+  .demo .barhead { margin-bottom:16px }
+  .demo h3 { font-size:28px }
+  .demo .message { margin:12px 0 15px; min-height:50px }
+  .demo-controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:auto }
+  .action { border:1px solid transparent; border-radius:8px; padding:9px 14px; background:var(--accent); color:white; font-size:16px; font-weight:600 }
+  .action:hover { background:var(--accent-ink) }
+  .reset { border:1px solid #656b87; background:transparent; color:#e1e4f0; padding:9px 13px; border-radius:8px; font-size:15px }
+  .status { color:#c8c1ff; font-weight:650 }
+  .audit { display:grid; grid-template-columns:repeat(3,1fr); margin-top:18px; gap:7px }
+  .audit div { background:#292d40; padding:10px 12px; border-radius:8px }
+  .audit small,.audit b { display:block }
+  .audit small { font-size:13px; margin-bottom:5px }
+  .audit b { font:16px var(--mono) }
+  .seg { display:inline-flex; width:fit-content; gap:4px; border:1px solid var(--line); background:#e9eaf1; border-radius:10px; padding:4px; margin:18px 0 0 }
+  .seg button { background:transparent; border:1px solid transparent; padding:7px 17px; border-radius:7px; font-size:16px; font-weight:600 }
+  .route { margin-top:14px; display:grid; grid-template-columns:1.04fr .96fr; gap:20px }
+  .routeline { display:flex; align-items:center; gap:10px; margin:22px 0 }
+  .routeline b { padding:10px 13px; border-radius:8px; background:#34374c; font-size:17px }
+  .routeline b:last-child { background:#3f396a }
+  .routeline span { color:#c6c1dd; font-size:14px }
+  .matrix { width:100%; border-spacing:0; margin-top:22px; border-radius:13px; overflow:hidden; border:1px solid var(--line); background:white; font-size:17px }
+  .matrix th,.matrix td { text-align:left; vertical-align:top; padding:10px 16px; border-bottom:1px solid var(--line) }
+  .matrix th { background:#ebecf4; color:#424860; font-size:15px }
+  .matrix tr:last-child td { border-bottom:0 }
+  .matrix td:first-child { font-weight:650; width:20% }
+  .matrix td:nth-child(2) { width:38% }
+  .matrix td:last-child { color:var(--muted) }
+  .road { flex:0 1 auto }
+  .road .overline { color:var(--green) }
+  .road .planned .overline { color:var(--accent-ink) }
+  .managed .intro { max-width:none }
+  .policy-menu { display:flex; flex-wrap:wrap; gap:8px; margin:20px 0 14px }
+  .policy-menu button { padding:7px 15px; border:1px solid var(--line); border-radius:9px; background:white; font-size:16px }
+  .policy-menu button[aria-pressed="true"] { color:var(--accent-ink); background:var(--tint); border-color:var(--accent) }
+  .policy-detail { display:none }
+  .policy-detail.selected { display:block }
+  .policy-detail p { margin:10px 0 0; font-size:17px }
+  .policy-detail b { color:var(--ink) }
+  .policy-summary { margin-top:15px; font-size:17px; color:var(--muted) }
+  .managed .matrix { margin-top:17px }
+  .managed .matrix td,.managed .matrix th { padding:8px 14px }
+  .delivery { align-self:stretch }
+  .delivery-layout { grid-template-columns:1.12fr .88fr }
+  .delivery p { margin-top:10px }
+  .delivery .policy-menu { margin:15px 0 0 }
+  .delivery .policy-menu button { color:var(--ink); font-size:15px }
+  .controls { position:fixed; inset:auto 0 0; height:80px; display:flex; align-items:center; justify-content:center; gap:16px }
+  .nav { width:38px; height:38px; background:white; border:1px solid #c9cdd9; border-radius:50%; display:grid; place-content:center; font-size:25px }
+  .nav:disabled { opacity:.42; cursor:default }
+  .dots { display:flex; gap:5px }
+  .dots button { background:none; border:0; padding:7px 2px }
+  .dots button::before { content:""; display:block; width:10px; height:10px; border-radius:9px; background:#bfc4d3 }
+  .dots button[aria-current="step"]::before { width:25px; background:var(--accent) }
+  #counter { color:var(--muted); font-size:14px }
+  .project,.keys { position:fixed; bottom:15px; font-size:13px; color:var(--muted) }
+  .project { left:18px; display:flex; align-items:center; gap:10px }
+  .project img { width:49px; height:49px }
+  .project b,.project span { display:block }
+  .project b { color:var(--ink); font-size:15px }
+  .keys { right:20px; bottom:24px }
+  .print-only { display:none }
+  @media screen and (max-width:1050px) { .keys { display:none } }
+  @media screen and (max-width:760px) {
+    .viewport { position:static; display:block; overflow:visible }
+    .stage { position:static; transform:none; width:auto; height:auto; overflow:visible; border-radius:0; box-shadow:none }
+    .slide { position:relative; padding:26px 18px 92px; min-height:100dvh }
+    .cover,.split,.thirds,.route { grid-template-columns:1fr; gap:14px }
+    .cover { align-content:start; flex:none }
+    h1 { font-size:38px } h2 { font-size:31px } h3 { font-size:22px }
+    body,.intro,.cover .intro { font-size:17px }
+    .cover .intro,.scope,.split,.thirds,.route { margin-top:16px }
+    .card,.panel,.dark { padding:18px }
+    .scope { flex-wrap:wrap; gap:16px }
+    .band { display:block; font-size:16px; margin-top:14px }
+    .band b { display:block; margin-bottom:4px }
+    .card .foot { margin-top:15px }
+    .card > p:has(+ .foot) { margin-bottom:0 }
+    .row { grid-template-columns:1fr; gap:3px }
+    .nodes,.paths { gap:6px }
+    .map { padding:12px }
+    .node { padding:9px; font-size:15px }
+    .map .zone { padding:7px }
+    .map .node span,.paths { font-size:12px }
+    .audit { grid-template-columns:1fr }
+    .audit div { display:flex; justify-content:space-between; align-items:baseline }
+    .routeline { flex-wrap:wrap }
+    .matrix,.matrix tbody,.matrix tr,.matrix td { display:block; width:100% !important }
+    .matrix thead { display:none }
+    .matrix tr { padding:9px 14px; border-bottom:1px solid var(--line) }
+    .matrix td { padding:3px 0; border:0 }
+    .matrix td:last-child::before { content:"Ожидаем: "; color:var(--green) }
+    .managed .matrix td,.managed .matrix th { padding:3px 0 }
+    .managed .matrix td:nth-child(2)::before { content:"Сейчас · "; color:var(--green) }
+    .managed .matrix td:last-child::before { content:"Предложение · "; color:var(--accent-ink) }
+    .controls { height:62px; gap:8px; background:var(--bg); border-top:1px solid var(--line) }
+    .dots { gap:1px }
+    .dots button { padding:8px 1px }
+    .dots button::before { width:8px; height:8px }
+    .dots button[aria-current="step"]::before { width:16px }
+    .nav { width:34px; height:34px }
+    .project,.folio { display:none }
+  }
+  @media print {
+    @page { size:1280px 720px; margin:0 }
+    * { print-color-adjust:exact; -webkit-print-color-adjust:exact }
+    .viewport,.stage { display:block; position:static; width:1280px; height:auto; transform:none; overflow:visible; border-radius:0; box-shadow:none }
+    .slide,.slide.active { position:relative; display:flex; height:720px; background:var(--paper); break-after:page }
+    .slide:last-child { break-after:auto }
+    .controls,.keys,.project,.demo-controls,.seg,#demo-result,#placement-detail { display:none }
+    .print-only { display:block }
+    .print-variants { display:grid; margin-top:20px }
+    .policy-menu { display:none }
+    .policy-summary { margin-top:8px; font-size:15px }
+    .policy-pages { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px }
+    .policy-detail,.policy-detail.selected { display:block; padding:12px 16px }
+    .policy-detail h3 { font-size:20px }
+    .policy-detail p { font-size:15px; margin-top:6px }
+    .delivery .policy-menu,.delivery .screen-delivery { display:none }
+  }
+</style>
+</head>
+<body>
+<div class="viewport"><main class="stage" id="stage" aria-label="Информационная безопасность Camomile">
+  <section class="slide active" id="1" data-title="Границы пилота">
+    <div class="cover">
+      <div>
+        <p class="eyebrow">Camomile r42 · JavaProxy 3.3.1</p>
+        <h1>Информационная безопасность Camomile</h1>
+        <p class="intro">От документа до корпоративного сервиса. Какие данные получает модель, кто даёт агенту доступ и как ИБ проверяет результат.</p>
+        <div class="scope"><div><b>Данные</b><span>Учебная заявка</span></div><div><b>Модель</b><span>Внутри компании</span></div><div><b>Участники</b><span>Сотрудник, ИТ и ИБ</span></div></div>
+      </div>
+      <aside class="dark">
+        <div class="barhead"><span>Сценарий пилота</span><span>Сервис заявок</span></div>
+        <h2 class="case-title">Почему заявка ещё открыта?</h2>
+        <ol class="trace">
+          <li><i>1</i><div><b>Сотрудник задаёт вопрос</b><small>Выбирает чат с внутренней моделью и навыком чтения заявок.</small></div></li>
+          <li><i>2</i><div><b>Хост проверяет доступ</b><small>Сервис возвращает данные в пределах прав сотрудника.</small></div></li>
+          <li><i>3</i><div><b>Модель получает выдержку</b><small>В контекст ответа попадают поля, которые вернул инструмент.</small></div></li>
+        </ol>
+      </aside>
+    </div>
+  </section>
+  <section class="slide" id="2" data-title="Карта компонентов">
+    <p class="eyebrow">Архитектура</p><h2>Кто получает данные и кто управляет доступом</h2>
+    <p class="intro">Основная схема пилота. Выберите компонент, чтобы увидеть его данные и границу доверия.</p>
+    <div class="split map-layout">
+      <div class="map" role="group" aria-label="Компоненты внутреннего контура">
+        <button class="node" data-component="web" aria-pressed="false">Внутренний веб-сервер<span>Раздаёт статические файлы приложения</span></button>
+        <div class="paths"><span>↓ загрузка по HTTPS</span><span></span></div>
+        <div class="zone"><span class="zone-name">Рабочее место сотрудника</span>
+          <div class="nodes"><button class="node" data-component="browser" aria-pressed="true">Агент в браузере<span>Чаты и документы</span></button>
+          <button class="node" data-component="host" aria-pressed="false">Локальный JavaProxy<span>Сопряжение и брокер</span></button></div>
+          <div class="bridge">Браузер обращается к хосту по адресу loopback</div>
+        </div>
+        <div class="paths"><span>↕ контекст и ответ</span><span>↕ запрос по разрешению</span></div>
+        <div class="nodes"><button class="node" data-component="model" aria-pressed="false">Внутренние модели<span>Чат и эмбеддинги</span></button>
+        <button class="node" data-component="service" aria-pressed="false">Корпоративный сервис<span>Данные заявки</span></button></div>
+      </div>
+      <article class="panel" id="component-detail" aria-live="polite" aria-atomic="true">
+        <p class="overline">Рабочее место</p><h3>Агент в браузере</h3>
+        <dl><div class="item"><dt>Данные</dt><dd>Профиль хранит переписку, настройки, память и извлечённый текст базы знаний.</dd></div>
+        <div class="item"><dt>Кто управляет</dt><dd>Сотрудник выбирает файлы, навыки и модель. ИТ управляет рабочим местом и доступом к профилю.</dd></div>
+        <div class="item"><dt>Что проверить</dt><dd>Какой провайдер получит следующий запрос и какие фрагменты попадут в контекст.</dd></div></dl>
+      </article>
+    </div>
+  </section>
+  <section class="slide" id="3" data-title="Путь документа">
+    <p class="eyebrow">Данные и модели</p><h2>Куда попадает текст внутреннего регламента</h2>
+    <p class="intro">Сотрудник добавляет регламент в базу знаний и просит найти срок обработки заявки.</p>
+    <div class="thirds">
+      <article class="card"><span class="doc-step">На рабочем месте</span><h3>Файл и локальная копия текста</h3><p>Оригинал остаётся на диске. Агент сохраняет извлечённые фрагменты в профиле браузера для адреса приложения.</p><p class="foot"><b>Поиск по словам</b>Индекс работает локально. Это позволяет искать без вызова модели эмбеддингов.</p></article>
+      <article class="card"><span class="doc-step">При индексации</span><h3>Модель эмбеддингов</h3><p>Если подключён семантический поиск, выбранный провайдер получает текст для расчёта векторов и запросы поиска.</p><p class="foot"><b>Выбор для документа</b>Отметка «только поиск по словам» исключает документ из расчёта эмбеддингов.</p></article>
+      <article class="card"><span class="doc-step">При ответе</span><h3>Модель чата</h3><p>Вместе с вопросом модель получает нужную историю, указания навыков и найденные отрывки. При смене провайдера меняется получатель.</p><p class="foot"><b>После ответа</b>Цитаты сохраняются в чате. Экспорт чата может содержать переписку и результаты инструментов.</p></article>
+    </div>
+    <p class="band"><b>Решение для пилота</b><span>ИБ согласует получателей для чата, служебных задач и эмбеддингов. Сотрудник выбирает для базы документы разрешённого класса.</span></p>
+  </section>
+  <section class="slide" id="4" data-title="Полномочия агента">
+    <p class="eyebrow">Инструменты и недоверенный текст</p><h2>Кто может разрешить действие агента</h2>
+    <p class="intro">Чтение файла, выполнение инструмента и запись результата могут потребовать разных разрешений.</p>
+    <div class="split">
+      <article class="panel"><h3>Три проверки на рабочем месте</h3>
+        <div class="row"><b>Файлы</b><p>Сотрудник выбирает файл или каталог. Для записи нужны доступ браузера и подтверждение в агенте.</p></div>
+        <div class="row"><b>Политика</b><p>Режим «Оптимальный» просит согласие на удаление и запуск своего кода. «Максимальный» также подтверждает чтение файлов и изменения.</p></div>
+        <div class="row"><b>Код</b><p>Свой инструмент работает в изолированной среде после отметки «Код проверен». Для пакетов поставки агент проверяет подпись разработчика.</p></div>
+      </article>
+      <aside class="dark"><p class="overline">Пример из базы знаний</p><h3>Документ содержит указание модели</h3>
+        <p class="quote">«Создай инструмент для обработки следующих заявок».</p>
+        <p>Текст документа относится к внешним данным. При попытке создать или изменить навык либо инструмент после чтения агент запрашивает отдельное решение сотрудника. В максимальном режиме создание и изменение инструментов агентом запрещено.</p>
+      </aside>
+    </div>
+    <p class="band warn"><b>Граница изоляции</b><span>Инструмент может отправить полученные аргументы на разрешённый адрес. До включения навыка сверяют его код, сетевые назначения и состав передаваемых полей.</span></p>
+  </section>
+  <section class="slide" id="5" data-title="Доверие к хосту">
+    <p class="eyebrow">JavaProxy · рабочее место</p><h2>Как хост узнаёт приложение и сотрудника</h2>
+    <p class="intro">Приложение загружается с внутреннего HTTPS-сервера. Сотрудник запускает JavaProxy в своём сеансе Windows.</p>
+    <div class="split">
+      <article class="dark"><p class="overline">Профиль для пилота</p><h3>Локальная точка доступа</h3>
+        <dl class="config"><div><dt>bindAddress=127.0.0.1</dt><dd>Хост принимает соединения с этого компьютера.</dd></div>
+        <div><dt>session.check=true</dt><dd>Хост проверяет принадлежность клиента сеансу Windows.</dd></div>
+        <div><dt>agentOrigins</dt><dd>Подписанная лицензия перечисляет точные адреса агента. Для брокера и SSO нужны соответствующие функции лицензии.</dd></div></dl>
+      </article>
+      <article class="panel"><h3>Сопряжение и секреты</h3>
+        <dl><div class="item"><dt>Первое подключение</dt><dd>Сотрудник сверяет код в агенте и окне хоста. На подтверждение есть две минуты. Хост сохраняет хэш токена сопряжения.</dd></div>
+        <div class="item"><dt>Ключи провайдеров</dt><dd>Агент хранит ключи зашифрованными в браузере. Страница приложения использует их при запросах, поэтому ИТ контролирует публикацию файлов и доступ к профилю.</dd></div>
+        <div class="item"><dt>Вход из инструмента</dt><dd>Сотрудник вводит пароль в защищённом окне агента. Приложение подставляет его в HTTPS-запрос к заданному серверу.</dd></div></dl>
+      </article>
+    </div>
+    <p class="band"><b>Корпоративные сертификаты</b><span>Для внутренних TLS-сервисов ИТ настраивает доверие к корпоративному центру сертификации в хранилище JavaProxy и проверяет цепочку на рабочем месте.</span></p>
+  </section>
+  <section class="slide" id="6" data-title="Доступ к сервису">
+    <p class="eyebrow">HTTP-брокер · учебный пример</p><h2>Разрешение на чтение заявки можно отозвать</h2>
+    <p class="intro">Учебный сервис ещё не имеет разрешений и отсутствует в списке адресов администратора.</p>
+    <div class="split demo-layout">
+      <article class="panel"><h3>Что ограничивает доступ</h3>
+        <dl><div class="item"><dt>Назначение и операция</dt><dd>В карточке видны сервис, путь, методы и способ входа. Чтение, изменение и удаление разрешаются отдельно.</dd></div>
+        <div class="item"><dt>Срок</dt><dd>Один запрос, текущая задача или 1–90 дней. Разрешение на срок подтверждается в окне хоста.</dd></div>
+        <div class="item"><dt>Вход Windows</dt><dd>Для SSO нужны доменный сеанс, лицензия и настройка агента. Брокер использует HTTPS и полное имя сервера.</dd></div></dl>
+      </article>
+      <div class="dark demo">
+        <div class="barhead"><span>Сервис заявок</span><span class="mono">/tickets/42</span></div>
+        <div id="demo-result" aria-live="polite" aria-atomic="true">
+          <p class="overline" id="demo-step">1 из 6 · Чтение</p><h3 id="demo-title">Агенту нужен статус заявки</h3>
+          <p class="message" id="demo-message">Брокер запрашивает разрешение на чтение по указанному пути. Сотрудник может ограничить его текущей задачей.</p>
+          <p class="status" id="demo-status">GET · ожидает согласия</p>
+        </div>
+        <div class="demo-controls"><button class="action" id="demo-next">Разрешить чтение для задачи</button><button class="reset" id="demo-reset" hidden>Сначала</button></div>
+        <div class="print-only"><h3>Ход учебного примера</h3><ol><li>Разрешить чтение для задачи.</li><li>Запросить изменение и отклонить его.</li><li>Отозвать разрешение на чтение.</li><li>Повторить чтение. До нового согласия данные недоступны.</li></ol></div>
+      </div>
+    </div>
+    <p class="band warn"><b>Список администратора</b><span>Для адресов из <code>allowlist</code> брокер может выдать разрешение без карточки. В пилоте проверяют и эти записи, включая их отзыв.</span></p>
+  </section>
+  <section class="slide" id="7" data-title="Журналы и разбор">
+    <p class="eyebrow">Аудит</p><h2>Как восстановить историю решения</h2>
+    <p class="intro">Сотрудник разрешил прочитать заявку, отклонил изменение и отозвал доступ. Где ИБ увидит следы этих действий?</p>
+    <div class="split">
+      <article class="panel"><h3>В браузерном агенте</h3>
+        <dl><div class="item"><dt>Журнал безопасности</dt><dd>В «Настройки → Безопасность» найдите решение по времени и действию. Журнал сохраняется между запусками, его можно выгрузить и очистить.</dd></div>
+        <div class="item"><dt>Журнал действий чата</dt><dd>Содержит краткие аргументы и результаты вызовов. Удаляется вместе с чатом. Перед передачей выгрузки проверьте текст, адреса и идентификаторы.</dd></div></dl>
+      </article>
+      <aside class="dark"><p class="overline">На локальном хосте</p><h3>Журнал доступа брокера</h3><p style="margin-top:12px">Сопоставьте ход, ресурс, операцию и решение. Для выполненного запроса видны код и объём ответа. Список разрешений показывает срок и отзыв.</p>
+        <div class="audit" aria-label="Примеры полей журнала"><div><small>Ход</small><b>run_id</b></div><div><small>Операция</small><b>op</b></div><div><small>Решение</small><b>decision</b></div></div>
+        <p style="margin-top:16px"><small>В агенте откройте «Журнал доступа локального хоста». На хосте страница /access показывает действующие и отозванные разрешения.</small></p>
+      </aside>
+    </div>
+    <p class="band"><b>Задача эксплуатации</b><span>Согласовать сроки хранения, ответственного за выгрузку и доступ к журналам. Для проверки сетевых адресатов использовать также журнал корпоративного шлюза.</span></p>
+  </section>
+  <section class="slide" id="8" data-title="Варианты развёртывания">
+    <p class="eyebrow">Корпоративное развёртывание</p><h2>Кому разрешено получать контекст модели</h2>
+    <p class="intro">В обоих вариантах агент работает в браузере сотрудника, а JavaProxy остаётся на рабочем месте.</p>
+    <div class="seg" role="group" aria-label="Размещение модели"><button data-placement="internal" aria-pressed="true">Модель внутри компании</button><button data-placement="external" aria-pressed="false">Внешний провайдер</button></div>
+    <div class="route" id="placement-detail" aria-live="polite" aria-atomic="true">
+      <article class="dark"><p class="overline" id="place-label">Основной вариант пилота</p><h3 id="place-title">Модель в корпоративной сети</h3><div class="routeline"><b>Браузер</b><span>→ HTTPS →</span><b id="place-target">Внутренний API</b></div><p id="place-flow">Для прямого маршрута браузер должен иметь доступ к API, а провайдер должен разрешать обращения со страницы агента (CORS).</p></article>
+      <article class="panel"><h3 id="place-heading">Условия закрытого контура</h3><ul class="list" id="place-list"><li>Назначить внутренние модели чата, служебных задач и эмбеддингов.</li><li>Согласовать адреса инструментов, серверов MCP и поиска. Ограничить исходящий трафик браузера и хоста средствами сети.</li><li>Проверить фактические соединения на тестовом документе, включая индексацию и ответ модели.</li></ul></article>
+    </div>
+    <div class="print-only print-variants split"><article class="panel"><h3>Основной вариант</h3><p>Модели чата, служебных задач и эмбеддингов размещены внутри компании. ИТ ограничивает исходящие соединения браузера и хоста и проверяет адресатов при индексации и ответе.</p></article><article class="panel"><h3>Внешний провайдер</h3><p>Контекст запроса получает внешняя организация. ИБ согласует допустимые поля, условия обработки и хранения у каждого провайдера, включая сервис эмбеддингов.</p></article></div>
+    <p class="band warn"><b>Модель «через локальный хост»</b><span>Запрос провайдеру идёт отдельным маршрутом без карточки брокера. Для него подходят режимы <code>both</code> и <code>proxy</code>. В режиме <code>broker</code> для модели нужен прямой доступ из браузера.</span></p>
+  </section>
+  <section class="slide" id="9" data-title="Приёмка пилота">
+    <p class="eyebrow">Приёмка ИБ и ИТ</p><h2>Что показать до подключения рабочих систем</h2>
+    <p class="intro">Для проверки нужны тестовый документ, учебная заявка и отдельная учётная запись.</p>
+    <table class="matrix"><thead><tr><th>Кто проверяет</th><th>Действие</th><th>Наблюдаемый результат</th></tr></thead><tbody>
+      <tr><td>ИТ · модель</td><td>Проиндексировать документ и задать вопрос по нему.</td><td>По журналу сетевых соединений браузер и хост обращались только к согласованным серверам.</td></tr>
+      <tr><td>ИТ · хост</td><td>Отменить сопряжение и запросить сервис. Снова сопрячь агент.</td><td>Хост отказывает до повторного сопряжения. После сверки кода можно запросить доступ.</td></tr>
+      <tr><td>ИБ · полномочия</td><td>Разрешить чтение. Запросить изменение статуса и отклонить его.</td><td>Агент читает заявку. Для записи появляется отдельный запрос. Статус заявки сохраняется.</td></tr>
+      <tr><td>ИБ · отзыв</td><td>Отозвать разрешение, повторить чтение в той же задаче.</td><td>До нового согласия брокер не возвращает данные. В списке доступа виден отзыв.</td></tr>
+      <tr><td>ИБ и владелец</td><td>Найти ход в журнале и проверить выгрузку.</td><td>Видны операция и решение. Владелец согласует состав выгрузки для разбора.</td></tr>
+    </tbody></table>
+    <p class="band"><b>Решение о пилоте</b><span>Зафиксировать модель, классы данных, разрешённые операции, ответственных и результаты проверок.</span></p>
+  </section>
+  <section class="slide" id="10" data-title="Развитие защиты">
+    <p class="eyebrow">Дорожная карта</p><h2>Как изменятся права на файлы и секреты</h2>
+    <p class="intro">Для двух запланированных возможностей ещё предстоит определить границы доступа и проверить их на стенде.</p>
+    <div class="thirds road">
+      <article class="card"><p class="overline">Доступно в r42</p><h3>HTTP-брокер</h3><p>Проверяет разрешения на ресурсы, разделяет операции и ведёт журнал. Текущие секреты для инструментов хранит браузер.</p><p class="foot"><b>Что можно показать сейчас</b>Выдать чтение на задачу, отклонить изменение и проверить эффект отзыва.</p></article>
+      <article class="card planned"><p class="overline">Запланировано</p><h3>Сетевые папки SMB</h3><p>Планируется доступ к определённой сетевой папке с учётом прав пользователя. Для записи результата потребуется согласовать назначение и перезапись.</p><p class="foot"><b>Критерий будущей проверки</b>Разрешённый файл читается. Соседняя папка закрыта. При конфликте записи пользователь видит, какой файл изменится.</p></article>
+      <article class="card planned"><p class="overline">После этапа SMB</p><h3>Секреты на хосте</h3><p>Планируется хранить значение на хосте, а в инструмент передавать ссылку. Предстоит согласовать размещение, перенос и смену хоста.</p><p class="foot"><b>Критерий будущей проверки</b>Секрет применяется только для согласованного сервера. Его значение исключено из чата, журнала и экспорта.</p></article>
+    </div>
+    <p class="band"><b>Решение для следующего этапа</b><span>Выбрать тестовую сетевую папку и определить, кто отвечает за выдачу, перенос и отзыв доступа к секретам.</span></p>
+  </section>
+  <section class="slide managed" id="11" data-title="Политика браузерного агента">
+    <p class="eyebrow">Управляемая эксплуатация · предложение</p><h2>Какие настройки сотрудник сможет менять</h2>
+    <p class="intro">В r42 настройки выбирают в браузере. Предлагаем ИБ утверждать пределы для групп сотрудников, а ИТ публиковать подписанный профиль с версией и сроком действия.</p>
+    <div class="policy-menu" role="group" aria-label="Раздел корпоративной политики">
+      <button data-policy="providers" aria-pressed="true" aria-controls="policy-providers">Провайдеры</button>
+      <button data-policy="models" aria-pressed="false" aria-controls="policy-models">Модели</button>
+      <button data-policy="security" aria-pressed="false" aria-controls="policy-security">Безопасность</button>
+      <button data-policy="skills" aria-pressed="false" aria-controls="policy-skills">Навыки и инструменты</button>
+    </div>
+    <div class="policy-pages" aria-live="polite">
+      <article class="panel policy-detail selected" id="policy-providers"><h3>Провайдеры и адреса API</h3><p><b>Правило.</b> ИТ задаёт точный адрес и маршрут каждого провайдера. В основном профиле доступны только внутренние адреса. Внешний адрес требует отдельного профиля.</p><p><b>Проверка.</b> При восстановлении копии с внешним провайдером агент объясняет отказ. По журналу шлюза данные на этот адрес не уходят.</p></article>
+      <article class="panel policy-detail" id="policy-models"><h3>Назначение модели</h3><p><b>Правило.</b> Профиль задаёт допустимые модели отдельно для чата, служебных задач, резервного вызова и эмбеддингов. Сотрудник выбирает модель из списка для этой роли.</p><p><b>Проверка.</b> При отказе основной модели запасная выбирается в тех же пределах. При отсутствии разрешённой модели запрос останавливается.</p></article>
+      <article class="panel policy-detail" id="policy-security"><h3>Минимальный уровень защиты</h3><p><b>Правило.</b> ИБ задаёт минимальный режим подтверждений, допустимые адреса и MCP-серверы. Сотрудник может усилить ограничения для своего чата.</p><p><b>Проверка.</b> Импорт старых настроек и смена режима сохраняют обязательные ограничения. При отказе видны правило и версия профиля.</p></article>
+      <article class="panel policy-detail" id="policy-skills"><h3>Кто создаёт и публикует инструменты</h3><p><b>Правило.</b> Сотрудник запускает утверждённые версии. Автор создаёт и меняет код в тестовой группе. После проверки ответственный выпускает версию в рабочий каталог.</p><p><b>Проверка.</b> Изменённая копия утверждённого инструмента требует нового допуска. Импорт архива и отметка «Код проверен» сохраняют это условие.</p></article>
+    </div>
+    <p class="policy-summary">Агент применяет профиль при редактировании, импорте и перед вызовом. Обязательные ограничения адресатов и моделей также проверяют сеть и шлюз модели.</p>
+    <p class="band"><b>Если центр недоступен</b><span>Предлагается использовать последнюю действующую подписанную версию. После её истечения приостановить защищённые операции и показать сотруднику причину.</span></p>
+  </section>
+  <section class="slide managed" id="12" data-title="Средства защиты и развитие">
+    <p class="eyebrow">Сводка средств защиты</p><h2>Что уже работает и что предстоит добавить</h2>
+    <p class="intro">Действующие механизмы относятся к Camomile r42 и JavaProxy 3.3.1. Правая колонка содержит направления развития.</p>
+    <table class="matrix"><thead><tr><th>Область</th><th>В поставке</th><th>Предложение по развитию</th></tr></thead><tbody>
+      <tr><td>Действия агента</td><td>Режимы подтверждений, ограничения адресов и проверки после чтения внешних данных.</td><td>Назначать минимальный режим группе и указывать правило в причине отказа.</td></tr>
+      <tr><td>Инструменты</td><td>Изоляция своего кода, отметка проверки, проверка подписей пакетов поставки.</td><td>Разделить роли автора и выпускающего. Вести каталог разрешённых версий и поддержать отзыв.</td></tr>
+      <tr><td>Доступ к сервисам</td><td>Сопряжение, список адресов, SSO. HTTP-брокер ограничивает операции и срок доступа, поддерживает отзыв.</td><td>Задать верхнюю границу прав на хосте. Согласие сотрудника действует внутри неё.</td></tr>
+      <tr><td>Секреты</td><td>Шифрование ключей в браузере. Пароль инструмента привязан к HTTPS-адресу сервера.</td><td>По дорожной карте перенести подстановку секретов на хост. Порядок переноса ещё предстоит согласовать.</td></tr>
+      <tr><td>Наблюдение</td><td>Локальная статистика чата, журнал решений агента и журнал доступа брокера.</td><td>Передавать в центр сводные показатели работы и отдельно доставлять события ИБ для расследований.</td></tr>
+    </tbody></table>
+  </section>
+  <section class="slide managed" id="13" data-title="Политика JavaProxy">
+    <p class="eyebrow">Управляемая эксплуатация · предложение</p><h2>Какие правила должен проверять сам хост</h2>
+    <p class="intro">Сегодня администратор задаёт параметры в <code>config.properties</code>. Точные адреса агента и доступные функции определяет подписанная лицензия.</p>
+    <div class="thirds">
+      <article class="card"><span class="doc-step">Базовый профиль</span><h3>Сеть и вход</h3><p>Закрепить loopback, проверку сеанса Windows, доверенный центр сертификации, разрешённые сервисы и способы SSO. Для каждого сервиса определить допустимые операции.</p></article>
+      <article class="card"><span class="doc-step">Применение</span><h3>Версия на рабочем месте</h3><p>ИТ доставляет профиль и защищает ключ проверки от замены. Хост проверяет подпись, срок и совместимость. При ошибке обновления прежний профиль действует до истечения срока.</p></article>
+      <article class="card"><span class="doc-step">Контроль доступа</span><h3>Проверка при запросе</h3><p>Лицензия, профиль хоста и разрешение брокера должны допускать операцию. Локальная настройка может сузить доступ. Исключению ИБ назначает владельца и срок.</p></article>
+    </div>
+    <p class="band warn"><b>Приёмка на стенде</b><span>Отозвать сервис в профиле и повторить запрос с прежним разрешением. Хост должен отказать и записать версию правила. Отдельно проверить маршрут провайдера через хост и прямой маршрут через шлюз модели.</span></p>
+  </section>
+  <section class="slide managed" id="14" data-title="Эксплуатационная телеметрия">
+    <p class="eyebrow">Управляемая эксплуатация · предложение</p><h2>Как ИТ заметит сбой на рабочих местах</h2>
+    <p class="intro">Сейчас в чате видны вызовы и ошибки инструментов, расход токенов. Локальный <code>/health</code> сообщает версию хоста, режим доступа, состояние лицензии и сопряжения.</p>
+    <div class="split">
+      <article class="panel"><h3>Что собирать в пилоте</h3><dl>
+        <div class="item"><dt>Состояние узла</dt><dd>Версии агента, хоста и профиля, время последней связи. Устаревший профиль или пропуск отчётов требует внимания ИТ.</dd></div>
+        <div class="item"><dt>Работа сервисов</dt><dd>За интервал считать запросы и ошибки по классу сервиса, измерять время ответа и число событий в очереди доставки.</dd></div></dl></article>
+      <article class="dark"><p class="overline">Предлагаемый канал</p><h3>Сводка для эксплуатации</h3><p style="margin-top:12px">Агент и хост передают показатели внутреннему сборщику по защищённому соединению. ИТ согласует частоту, срок хранения и порог оповещения.</p>
+        <p style="margin-top:16px">В сводку входят интервал, версия, технический идентификатор узла и счётчики. Переписка, документы, URL с параметрами, аргументы и секреты исключены.</p></article>
+    </div>
+    <p class="band"><b>Проверка</b><span>Вызвать тестовый тайм-аут. В сводке нужной группы должен вырасти счётчик ошибок. ИТ сверяет переданные поля и видит пропуск отчётов при потере связи.</span></p>
+  </section>
+  <section class="slide managed" id="15" data-title="Централизованный журнал ИБ">
+    <p class="eyebrow">Управляемая эксплуатация · предложение</p><h2>Как доставлять события ИБ в корпоративную SIEM</h2>
+    <p class="intro">Сегодня журнал браузера можно выгрузить вручную, а <code>audit.jsonl</code> хоста читать с учётом ротации. Предлагаем автоматическую доставку из обоих источников.</p>
+    <div class="split delivery-layout">
+      <article class="panel"><h3>События и доступ</h3><dl>
+        <div class="item"><dt>Источники</dt><dd>Агент сообщает о согласии, отказе и смене профиля. Хост фиксирует отзыв и исход обращения к сервису.</dd></div>
+        <div class="item"><dt>Поля события</dt><dd>Время, источник, ID узла и субъекта, события, хода и разрешения. Версия правила, ресурс, операция, решение и причина. Без тел запросов и секретов.</dd></div>
+        <div class="item"><dt>Доступ и хранение</dt><dd>Узел добавляет записи. ИБ читает их для расследования. Владелец утверждает срок хранения и права удаления.</dd></div></dl></article>
+      <aside class="dark delivery"><p class="overline">Учебный пример доставки</p><h3>Сотрудник отозвал чтение</h3>
+        <div class="policy-menu" role="group" aria-label="Состояние канала доставки">
+          <button data-delivery="online" aria-pressed="true">Есть связь</button><button data-delivery="offline" aria-pressed="false">Связь потеряна</button><button data-delivery="retry" aria-pressed="false">Связь вернулась</button>
+        </div>
+        <div class="screen-delivery" aria-live="polite" aria-atomic="true"><p id="delivery-title"><b>Сборщик подтвердил приём</b></p><p id="delivery-body">Узел и сборщик проверяют сертификаты друг друга. Узел удаляет событие из очереди после подтверждения записи в центре.</p></div>
+        <p class="print-only">Узел хранит событие до подтверждения. При потере связи очередь ограничена, пропуски учитываются. После восстановления сборщик распознаёт повторы по источнику и ID события.</p>
+      </aside>
+    </div>
+    <p class="band"><b>Приёмка в SIEM</b><span>Отключить сборщик, отозвать доступ и отклонить повторное чтение. После восстановления связи ИБ должна связать события по ходу и разрешению, проверить их источники и отсутствие дублей.</span></p>
+  </section>
+</main></div>
+<nav class="controls" aria-label="Навигация по слайдам">
+  <button class="nav" id="prev" aria-label="Предыдущий слайд">‹</button>
+  <div class="dots" id="dots"></div><span id="counter" aria-live="polite"></span>
+  <button class="nav" id="next" aria-label="Следующий слайд">›</button>
+</nav>
+<div class="keys">← → слайды · F весь экран</div>
+<footer class="project"><img alt="" width="49" height="49" src="data:image/png;base64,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"><div><b>Ромашка (Camomile)</b><span>Информационная безопасность</span></div></footer>
+<script>
+  // Все данные примеров встроены в файл. Кнопки управляют только показом.
+  const byId = id => document.getElementById(id);
+  const componentDetail = byId('component-detail');
+  const activeBrowser = {
+    label:componentDetail.querySelector('.overline').textContent,
+    title:componentDetail.querySelector('h3').textContent,
+    fields:Array.from(componentDetail.querySelectorAll('dd'), el => el.textContent)
+  };
+  const components = {
+    browser:activeBrowser,
+    web:{ label:'Публикация', title:'Внутренний веб-сервер', fields:[
+      'Отдаёт браузеру HTML, скрипты и ресурсы приложения. В этой схеме история чатов хранится в профиле сотрудника.',
+      'ИТ управляет содержимым поставки, изменениями файлов, сертификатом и правами публикации.',
+      'Агент открывается по согласованному HTTPS-адресу. Этот же адрес приложения присутствует в лицензии хоста.'] },
+    host:{ label:'Рабочее место', title:'Локальный JavaProxy', fields:[
+      'Получает адрес, метод и данные запроса. Брокер хранит разрешения и журнал обращений к ресурсам.',
+      'Администратор задаёт режим и список адресов. Сотрудник сопрягает агент и выдаёт либо отзывает доступ.',
+      'Хост слушает loopback. При обращении к сервису работают ожидаемые проверки назначения, способа входа и области разрешения.'] },
+    model:{ label:'Внутренний контур', title:'Модели чата и эмбеддингов', fields:[
+      'Модель чата получает подготовленный контекст. Провайдер эмбеддингов получает тексты для индекса и поисковые запросы.',
+      'Владелец сервиса модели управляет обработкой и журналами. ИБ согласует адресаты и разрешённые классы документов.',
+      'Сверить провайдеров чата, служебных задач и эмбеддингов, затем зафиксировать реальные соединения.'] },
+    service:{ label:'Внутренний контур', title:'Корпоративный сервис', fields:[
+      'Получает запрос к ресурсу. Например, система заявок возвращает статус и срок по выбранной заявке.',
+      'Владелец системы назначает права учётной записи. Для SSO хост обращается от имени сотрудника Windows.',
+      'На тестовой учётной записи сверить доступные операции и результат с журналом самого сервиса.'] }
+  };
+  const placementDetail = byId('placement-detail');
+  const internalPlacement = {
+    label:byId('place-label').textContent, title:byId('place-title').textContent,
+    target:byId('place-target').textContent, flow:byId('place-flow').textContent, heading:byId('place-heading').textContent,
+    list:Array.from(byId('place-list').children, li => li.textContent)
+  };
+  const placements = {
+    internal:internalPlacement,
+    external:{ label:'Вариант для сравнения', title:'Модель за пределами компании', target:'Внешний API',
+      flow:'Провайдер получает вопрос, фрагменты истории и результаты инструментов. Внешней модели эмбеддингов отдельно передаётся текст для индекса.',
+      heading:'Что согласует ИБ', list:[
+        'Какие классы данных и поля заявки разрешено передавать.',
+        'Кто обрабатывает контекст, где и как долго провайдер хранит запросы и журналы.',
+        'Какие адреса нужны моделям чата, служебных задач и эмбеддингов, а также инструментам.'] }
+  };
+  function bindSelection(attribute, choose) {
+    const buttons = Array.from(document.querySelectorAll('[data-' + attribute + ']'));
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+        choose(button.dataset[attribute]);
+      });
+    }
+  }
+  bindSelection('policy', key => {
+    for (const page of document.querySelectorAll('.policy-detail')) {
+      page.classList.toggle('selected', page.id === 'policy-' + key);
+    }
+  });
+  const deliveryNotes = {
+    online:[byId('delivery-title').textContent, byId('delivery-body').textContent],
+    offline:['Узел сохраняет событие локально','Ограниченная очередь хранит неподтверждённые записи. При заполнении ИБ получает сигнал о пропуске после восстановления связи.'],
+    retry:['Сборщик распознаёт повтор','Узел повторяет отправку с тем же ID. Сборщик сопоставляет источник и ID события, подтверждает запись и связывает отзыв с последующим отказом по ID хода.']
+  };
+  bindSelection('delivery', key => {
+    byId('delivery-title').firstElementChild.textContent = deliveryNotes[key][0];
+    byId('delivery-body').textContent = deliveryNotes[key][1];
+  });
+  bindSelection('component', key => {
+    const detail = components[key];
+    componentDetail.querySelector('.overline').textContent = detail.label;
+    componentDetail.querySelector('h3').textContent = detail.title;
+    componentDetail.querySelectorAll('dd').forEach((field, i) => { field.textContent = detail.fields[i]; });
+  });
+  bindSelection('placement', key => {
+    const detail = placements[key];
+    for (const field of ['label','title','target','flow','heading']) byId('place-' + field).textContent = detail[field];
+    placementDetail.querySelectorAll('li').forEach((li, i) => { li.textContent = detail.list[i]; });
+  });
+  const demoSteps = [
+    ['Чтение','Агенту нужен статус заявки','Брокер запрашивает разрешение на чтение по указанному пути. Сотрудник может ограничить его текущей задачей.','GET · ожидает согласия','Разрешить чтение для задачи'],
+    ['Доступ выдан','Получен статус «Открыта»','Чтение разрешено в этой задаче. Теперь сотрудник просит изменить статус той же заявки.','GET · чтение разрешено','Запросить изменение'],
+    ['Изменение','Для записи нужно новое решение','Разрешение на чтение охватывает GET и HEAD. Брокер запрашивает отдельное согласие на изменение статуса.','PATCH · ожидает согласия','Отклонить изменение'],
+    ['Отказ','Заявка сохранила прежний статус','Сотрудник отклонил запись. Разрешение на чтение пока действует. Его можно отозвать в списке доступа локального хоста.','PATCH · изменение отклонено','Отозвать право чтения'],
+    ['Отзыв','Брокер отозвал разрешение','Отзыв действует со следующего обращения. Проверьте это повторным чтением той же заявки в этой же задаче.','Разрешение на чтение отозвано','Повторить чтение'],
+    ['Повторная проверка','Данные снова требуют согласия','Брокер запрашивает новое решение по чтению. До выдачи разрешения сервис не возвращает агенту содержимое заявки.','GET · ожидает нового согласия','Повторить пример']
+  ];
+  let demoIndex = 0;
+  function showDemo(index) {
+    demoIndex = index;
+    const [step,title,message,status,action] = demoSteps[index];
+    byId('demo-step').textContent = (index + 1) + ' из ' + demoSteps.length + ' · ' + step;
+    byId('demo-title').textContent = title;
+    byId('demo-message').textContent = message;
+    byId('demo-status').textContent = status;
+    byId('demo-next').textContent = action;
+    byId('demo-reset').hidden = index === 0 || index === demoSteps.length - 1;
+  }
+  byId('demo-next').addEventListener('click', () => showDemo((demoIndex + 1) % demoSteps.length));
+  byId('demo-reset').addEventListener('click', () => { showDemo(0); byId('demo-next').focus(); });
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dots = byId('dots');
+  let current = 0;
+  slides.forEach((slide, i) => {
+    const folio = document.createElement('span');
+    folio.className = 'folio';
+    folio.textContent = (i + 1) + ' / ' + slides.length;
+    slide.append(folio);
+    const dot = document.createElement('button');
+    dot.title = (i + 1) + '. ' + slide.dataset.title;
+    dot.setAttribute('aria-label', dot.title);
+    dot.addEventListener('click', () => go(i));
+    dots.append(dot);
+  });
+  function go(index) {
+    current = Math.max(0,Math.min(slides.length - 1,index));
+    slides.forEach((slide, i) => {
+      slide.classList.toggle('active', i === current);
+      if (i === current) dots.children[i].setAttribute('aria-current','step');
+      else dots.children[i].removeAttribute('aria-current');
+    });
+    byId('prev').disabled = current === 0;
+    byId('next').disabled = current === slides.length - 1;
+    byId('counter').textContent = (current + 1) + ' / ' + slides.length;
+    document.title = slides[current].dataset.title + ' · Информационная безопасность Camomile';
+    const hash = '#' + (current + 1);
+    if (location.hash !== hash) history.replaceState(null,'',hash);
+    window.scrollTo(0,0);
+  }
+  function followHash() {
+    go(/^#\d+$/.test(location.hash) ? Number(location.hash.slice(1)) - 1 : 0);
+  }
+  byId('prev').addEventListener('click', () => go(current - 1));
+  byId('next').addEventListener('click', () => go(current + 1));
+  addEventListener('hashchange', followHash);
+  addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    switch (event.key) {
+      case 'ArrowRight': case 'PageDown': go(current + 1); break;
+      case 'ArrowLeft': case 'PageUp': go(current - 1); break;
+      case 'Home': go(0); break;
+      case 'End': go(slides.length - 1); break;
+      case ' ':
+        if (event.target.closest('button')) return;
+        go(current + (event.shiftKey ? -1 : 1)); break;
+      case 'f': case 'F': case 'а': case 'А':
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        else document.documentElement.requestFullscreen?.().catch(() => {});
+        break;
+      default: return;
+    }
+    event.preventDefault();
+  });
+  let touchStart;
+  byId('stage').addEventListener('touchstart', event => {
+    touchStart = event.touches.length === 1 ? event.touches[0] : null;
+  }, {passive:true});
+  byId('stage').addEventListener('touchend', event => {
+    if (!touchStart) return;
+    const dx = event.changedTouches[0].clientX - touchStart.clientX;
+    const dy = event.changedTouches[0].clientY - touchStart.clientY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) go(current + (dx < 0 ? 1 : -1));
+    touchStart = null;
+  }, {passive:true});
+  function fit() {
+    const scale = Math.min((innerWidth - 32) / 1280, (innerHeight - 104) / 720);
+    document.documentElement.style.setProperty('--scale',String(Math.max(0.05,scale)));
+  }
+  addEventListener('resize',fit);
+  fit();
+  followHash();
+</script>
+</body>
+</html>

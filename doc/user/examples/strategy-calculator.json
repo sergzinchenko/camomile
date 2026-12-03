@@ -1,0 +1,26 @@
+{
+  "format": "camomile-strategy-v1",
+  "id": "user-strategy-guide-calculator",
+  "revision": 1,
+  "name": "Учебная: посчитать или завершить",
+  "description": "Выбор действия, ввод выражения, вызов калькулятора и вывод числа.",
+  "start": "choose",
+  "limits": { "llm": 2, "tools": 3, "visits": 12, "seconds": 90, "depth": 1 },
+  "nodes": [
+    { "id": "choose", "type": "human", "maxVisits": 1, "prompt": "Посчитать выражение?", "choices": ["Посчитать", "Завершить"], "next": "checkChoice" },
+    { "id": "checkChoice", "type": "branch", "maxVisits": 1, "condition": { "op": "eq", "args": [{ "$ref": "nodes.choose" }, "Посчитать"] }, "yes": "askExpression", "no": "skipped" },
+    { "id": "askExpression", "type": "human", "maxVisits": 1, "prompt": "Введите выражение, например (1200 - 15%*1200) / 3", "next": "calculate" },
+    {
+      "id": "calculate",
+      "type": "tool",
+      "maxVisits": 1,
+      "tool": "calculator",
+      "args": { "expression": { "$ref": "nodes.askExpression" } },
+      "inputSchema": { "type": "object", "properties": { "expression": { "type": "string", "minLength": 1 } }, "required": ["expression"], "additionalProperties": false },
+      "resultSchema": { "type": "object", "properties": { "result": { "type": "number" } }, "required": ["result"] },
+      "next": "answer"
+    },
+    { "id": "answer", "type": "end", "maxVisits": 1, "value": { "$ref": "nodes.calculate.result" } },
+    { "id": "skipped", "type": "end", "maxVisits": 1, "value": "Завершено без расчёта." }
+  ]
+}
