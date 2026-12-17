@@ -1,0 +1,108 @@
+#story:not([hidden]) ~ *, #story [hidden], #story[hidden] { display: none }
+#story {
+  --glow: #306473;
+  min-height: 100vh;
+  min-height: 100svh;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 54% 46%;
+  place-items: center;
+  background: radial-gradient(ellipse at 74% 44%, var(--glow), transparent 58%),
+              linear-gradient(140deg, #102d45, var(--night) 64%);
+}
+#story::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(circle, #ffdfa3 1px, transparent 1.6px),
+                    radial-gradient(circle, #fff8 1px, transparent 1.5px);
+  background-size: 219px 189px, 153px 137px;
+  opacity: .43;
+}
+#story header { z-index: 1 }
+.illustration {
+  grid-area: 1 / 2;
+  position: relative;
+  width: min(91%, 47vh, 545px);
+  aspect-ratio: 452/845;
+  overflow: hidden;
+  margin: 40px 10% 40px 0;
+  border-radius: 50% 50% 18px 18px / 27% 27% 18px 18px;
+  outline: 1px solid #ffdc98ac;
+  outline-offset: 7px;
+  box-shadow: 0 15px 70px #0006;
+}
+.scene, .illustration canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.scene { background: url(seasons.jpg) .43% center / 411.5% 100% no-repeat }
+.scene:nth-child(2) { background-position-x: 33.81%; opacity: 0 }
+.scene:nth-child(3) { background-position-x: 66.76%; opacity: 0 }
+.scene:nth-child(4) { background-position-x: 99.65%; opacity: 0 }
+.story-copy { grid-area: 1 / 1; text-align: center; padding: 105px 10px 60px 8%; width: 100% }
+.eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 600 clamp(12px, 1vw, 16px) "Segoe UI", sans-serif;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  gap: 14px;
+}
+.eyebrow::before, .eyebrow::after { content: "✦"; font-size: 18px }
+#intro h2 { font-size: min(6.6vw, 12vh); line-height: 1.05; letter-spacing: -.04em; margin: .45em 0 .7em }
+#intro em { color: var(--gold); font-size: .86em }
+#intro p { font: 15px "Segoe UI", sans-serif; color: #d6dfec; margin: 18px 0 0 }
+#story button, #replay { width: auto; height: auto; min-height: 44px; border-radius: 50px }
+#story .open { border: none; padding: 16px 31px }
+#story button:not(.open), #replay { padding: 9px 18px; font: 500 16px "Segoe UI", sans-serif }
+#skip { border-color: #fff6; background: #041833af }
+#story button:not(.open):hover { background: #215275 }
+#replay:not([hidden]) { display: block; margin: 12px auto 0; background: #031637aa; border-color: transparent }
+#replay:hover { text-decoration: underline }
+#player { max-width: 580px; margin: auto }
+#caption { font-size: clamp(23px, 2.5vw, 42px); line-height: 1.35; text-wrap: balance; min-height: 5.4em; display: grid; align-items: center }
+#player progress { display: block; margin: 0 auto 26px; width: 85%; height: 5px; accent-color: var(--gold) }
+#player .controls { justify-content: center; flex-wrap: wrap }
+#cover:focus { outline: none }
+@media (max-aspect-ratio: 1/1), (max-width: 720px) {
+  #story { display: flex; flex-direction: column; justify-content: center; background: var(--night) }
+  #story header { inset: 12px 4% auto }
+  .illustration {
+    width: min(100%, max(245px, 44svh));
+    margin: 0;
+    border-radius: 0;
+    outline: none;
+    box-shadow: none;
+    mask-image: linear-gradient(black 71%, transparent 88%);
+  }
+  .illustration::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#001634c9, transparent 18%);
+  }
+  .story-copy { position: relative; padding: 0 12px 16px; margin-top: max(-13svh, -29vw); text-shadow: 0 1px 9px #021330 }
+  #intro h2 { font-size: clamp(40px, min(13.5vw, 6.4svh), 76px); margin: .22em 0 .38em }
+  #intro p { margin-top: 10px; font-size: 14px }
+  #story button:not(.open) { padding: 8px 12px; font-size: 14px }
+  #story .controls { gap: 6px }
+  #caption { font-size: clamp(18px, min(5vw, 2.5svh), 28px); margin: .35em auto; min-height: 5.4em }
+  #player progress { margin-bottom: 14px }
+  #story .brand { gap: 5px; font-size: 18px }
+  #story .brand img { width: 32px; height: 32px }
+}
+@media (max-width: 720px) and (orientation: landscape) {
+  #story { display: grid; padding-top: 60px }
+  .illustration { width: 75%; mask-image: none }
+  .story-copy { margin: 0; padding: 10px }
+  #intro h2 { font-size: 6vw }
+}
+@media (orientation: portrait) and (max-height: 720px) {
+  .illustration { width: min(100%, 40svh) }
+  .story-copy { margin-top: -11svh }
+  #story .open { padding: 12px 24px }
+  #caption { line-height: 1.24; min-height: 4.96em }
+}

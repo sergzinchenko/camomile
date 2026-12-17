@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#041836">
+  <title>Счастливого Нового Года!</title>
+  <meta name="description" content="Новогоднее письмо коллегам, волшебный снегопад и три загадки овечки.">
+  <link rel="icon" href="snowflake.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="card.css">
+  <link rel="stylesheet" href="winter.css">
+  <link rel="stylesheet" href="celebration.css">
+  <script defer src="card.js"></script>
+  <script defer src="quest.js"></script>
+  <script defer src="winter.js"></script>
+  <script defer src="celebration.js"></script>
+  <script defer src="guests.js"></script>
+</head>
+<body>
+  <main>
+    <section class="cover" id="cover" aria-label="Новогодняя открытка" tabindex="-1">
+      <div class="snow" aria-hidden="true"></div>
+      <div class="sky" aria-hidden="true"></div>
+      <canvas id="fireworks" hidden aria-hidden="true"></canvas>
+      <header>
+        <button id="countdown" type="button" hidden aria-pressed="false" title="Посмотреть салют и послушать двенадцать ударов курантов">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11a7 7 0 0 1 14 0c0 3 2 5 2 6H3c0-1 2-3 2-6ZM10 20q2 3 4 0M12 2v2"/></svg>
+          <span><small>До 2027 года</small><time></time></span>
+        </button>
+        <div class="controls">
+          <button hidden id="snow" type="button" aria-label="Снегопад" aria-pressed="false" title="Включить снегопад">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M9 4l3 3 3-3M9 20l3-3 3 3M3.34 7l17.32 10M3.57 10.6l4.1-1.1-1.1-4.1M17.43 18.6l-1.1-4.1 4.1-1.1M3.34 17 20.66 7M3.57 13.4l4.1 1.1-1.1 4.1M17.43 5.4l-1.1 4.1 4.1 1.1"/></svg>
+          </button>
+          <button hidden id="music" type="button" aria-label="Музыкальная шкатулка" aria-pressed="false" title="Включить мелодию">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V6l11-3v12M9 10l11-3"/><ellipse cx="6" cy="17.8" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></svg>
+          </button>
+        </div>
+      </header>
+      <div class="greeting">
+        <div class="year">2027</div>
+        <h1 id="greeting">Счастливого <em>Нового Года!</em></h1>
+        <a href="#letter" class="open" title="Прочитать новогоднее поздравление">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 8 6.4a1.6 1.6 0 0 0 2 0L21 6"/></svg>
+          Открыть письмо
+        </a>
+        <button id="play" hidden title="Найти три предмета на открытке и открыть подарок">Загадки овечки</button>
+      </div>
+      <div class="quest" hidden>
+        <div aria-live="polite" aria-atomic="true">
+          <div class="year" id="stage"></div>
+          <h2 id="riddle" tabindex="-1"></h2>
+          <p id="tip"></p>
+        </div>
+        <div class="controls">
+          <button id="hint" title="Подсветить нужный предмет на картинке">Подсказка</button>
+          <button id="exit" title="Вернуться к поздравлению">К открытке</button>
+        </div>
+      </div>
+      <div class="landscape">
+        <div class="painting">
+          <img src="winter-sheep.svg" width="1671" height="941" alt="У заснеженного домика овечка в красном шарфе охраняет подарок. В окне видна семья за праздничным столом.">
+          <svg class="dial" viewBox="-60 -60 120 120" aria-hidden="true">
+            <g stroke="#713911" stroke-width="2" stroke-linecap="round">
+              <path d="M0 -56v7" transform="rotate(0)"/>
+              <path d="M0 -56v5" transform="rotate(30)"/>
+              <path d="M0 -56v5" transform="rotate(60)"/>
+              <path d="M0 -56v7" transform="rotate(90)"/>
+              <path d="M0 -56v5" transform="rotate(120)"/>
+              <path d="M0 -56v5" transform="rotate(150)"/>
+              <path d="M0 -56v7" transform="rotate(180)"/>
+              <path d="M0 -56v5" transform="rotate(210)"/>
+              <path d="M0 -56v5" transform="rotate(240)"/>
+              <path d="M0 -56v7" transform="rotate(270)"/>
+              <path d="M0 -56v5" transform="rotate(300)"/>
+              <path d="M0 -56v5" transform="rotate(330)"/>
+            </g>
+            <g font-family="Georgia, serif" font-weight="bold" font-size="17" text-anchor="middle" fill="#51220a">
+              <text y="-32">12</text><text x="39" y="6">3</text>
+              <text y="45">6</text><text x="-39" y="6">9</text>
+            </g>
+            <path id="hour-hand" d="M0 5V-26" stroke="#311909" stroke-width="7" stroke-linecap="round"/>
+            <path id="minute-hand" d="M0 6V-44" stroke="#311909" stroke-width="4.5" stroke-linecap="round"/>
+            <path id="second-hand" d="M0 10V-49" stroke="#a72618" stroke-width="2"/>
+            <circle r="5" fill="#eda73f" stroke="#4e2613" stroke-width="2"/>
+          </svg>
+          <div class="twinkles" aria-hidden="true"></div>
+          <div class="tracks" aria-hidden="true"></div>
+          <div id="secrets" hidden role="group" aria-label="Секреты открытки">
+            <button type="button" data-secret="clock" aria-label="Узнать местное время"></button>
+            <button type="button" data-secret="chimney" aria-label="Загадать желание у трубы"></button>
+            <button type="button" data-secret="window" aria-label="Заглянуть в окно"></button>
+            <button type="button" data-secret="wreath" aria-pressed="false" aria-label="Разноцветная гирлянда"></button>
+            <button type="button" data-secret="sheep" aria-label="Погладить овечку"></button>
+            <button type="button" data-secret="gift" aria-label="Открыть предсказание на 2027 год" title="Предсказание на 2027 год"></button>
+          </div>
+          <div id="objects" hidden role="group" aria-label="Предметы на открытке">
+            <button data-item="clock" aria-label="Часы на фронтоне"></button>
+            <button data-item="lantern" aria-label="Фонарь у двери"></button>
+            <button data-item="key" aria-label="Ключ на шарфе овечки"></button>
+            <button data-item="gift" aria-label="Подарок в золотой обёртке"></button>
+          </div>
+        </div>
+      </div>
+      <output id="surprise" aria-live="polite" hidden></output>
+    </section>
+    <article id="letter" tabindex="-1" aria-labelledby="salutation">
+      <div class="paper">
+        <h2 id="salutation">Дорогие коллеги!</h2>
+        <p>Это я, Ромашка, ваш ИИ-помощник. Мы с Сергеем, моим создателем, договорились написать вам одно письмо на двоих. Я начну, а он подхватит.</p>
+        <p>Этот год часто называли годом искусственного интеллекта. Я училась разбираться в коде, искать ответы в документах и экономить ваше время. А к декабрю у меня появился любимый вопрос. Всего два слова.</p>
+        <p class="quote">«Чай будешь?»</p>
+        <p>Пока закипает чайник, можно узнать, как у коллеги прошёл отпуск, посмеяться над общей шуткой или просто посидеть рядом. Если с моей помощью у вас появится чуть больше времени на такие паузы, я буду очень рада.</p>
+        <div class="divider">Сергей</div>
+        <p>Ромашка, я буду. С лимоном, пожалуйста!</p>
+        <p>Друзья, у меня тоже есть два любимых слова — «давай вместе». Как же здорово услышать их, когда уже целый час ломаешь голову над задачей. Подводя итоги года, я вспоминаю, сколько раз вы выручали меня именно так. Спасибо вам за это.</p>
+        <p>Желаю вам в эти праздники выспаться, обнять близких и засидеться за столом допоздна, потому что никто не хочет расходиться.</p>
+        <p>А когда будете строить планы на 2027 год, впишите туда и то, что давно откладывали для себя. Пусть у поездки, встречи с друзьями или первого урока игры на гитаре наконец появится дата.</p>
+        <p class="signature">Счастливого Нового Года!</p>
+        <button class="open" id="fortune-button" type="button" hidden>Предсказание на 2027 год</button>
+        <a class="back" href="#cover" title="Вернуться к зимней открытке">↑ &nbsp;К открытке</a>
+      </div>
+    </article>
+  </main>
+  <dialog id="fortune" aria-labelledby="fortune-heading" aria-describedby="fortune-text">
+    <div class="year">2027</div>
+    <h2 id="fortune-heading">Ваше предсказание</h2>
+    <p id="fortune-text"></p>
+    <form method="dialog"><button class="open" autofocus>Вернуться к открытке</button></form>
+  </dialog>
+</body>
+</html>

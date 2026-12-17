@@ -1,0 +1,209 @@
+/* Frosted lettering stays legible over dark trees and sunlit snow alike. */
+.snow-wish, #surprise[data-active="sheep"] {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: #ffeda8;
+  font-weight: bold;
+  font-size: clamp(18px, 1.65vw, 24px);
+  filter: drop-shadow(0 1px 1px #021333) drop-shadow(0 0 3px #00112f) drop-shadow(0 0 6px #061946);
+}
+.snow-wish { padding: 2px 6px }
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .snow-wish, #surprise[data-active="sheep"] {
+    background-image: linear-gradient(105deg, #ffe2a1 10%, #fffef4 25%, #94efff 39%, #fff 47%, #fff1bd 57%, #ffe1a1 74%, #fff 86%, #ffe2a1);
+    background-size: 235% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+@keyframes shimmer { from { background-position: 100% 0 } to { background-position: 0 0 } }
+@media (prefers-reduced-motion: no-preference) {
+  .snow-wish { animation: wish-appear 4.6s ease both, shimmer 2.6s ease-in-out infinite alternate }
+  #surprise[data-active="sheep"] { animation: shimmer 2.6s ease-in-out infinite alternate }
+}
+@media (forced-colors: active) {
+  .snow-wish, #surprise[data-active="sheep"] { color: CanvasText; background: Canvas; filter: none }
+}
+.petal-stars {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  color: white;
+  filter: drop-shadow(0 0 3px #90e7ff) drop-shadow(0 0 7px #53acff);
+}
+.petal-stars em {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  rotate: var(--angle);
+}
+.petal-stars em::after {
+  content: "";
+  position: absolute;
+  translate: -50% -50%;
+  top: clamp(18px, 1.95vw, 25px);
+  width: 14px;
+  height: 18px;
+  background: #e9ffff;
+  clip-path: polygon(50% 0, 60% 41%, 100% 50%, 60% 59%, 50% 100%, 40% 59%, 0 50%, 40% 41%);
+  animation: starlight .78s var(--lag) 3 both;
+}
+.petal-stars em:nth-child(odd)::after { background: #fff3a8 }
+@keyframes starlight {
+  0%, 100% { opacity: 0; transform: scale(.2) }
+  42% { opacity: 1; transform: scale(1.16) }
+}
+.sky, #fireworks, .tracks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.sky {
+  z-index: 1;
+  background:
+    radial-gradient(ellipse at 38% 56%, rgb(255 168 84 / calc(.56 * var(--dawn, 0))), transparent 56%),
+    radial-gradient(ellipse at 56% 43%, rgb(255 111 139 / calc(.48 * var(--dusk, 0))), transparent 66%),
+    linear-gradient(rgb(108 191 251 / calc(.44 * var(--sun, 0))), transparent 84%);
+  mix-blend-mode: screen;
+}
+.cover .painting img {
+  filter: brightness(calc(1 + .21 * var(--sun, 0))) saturate(calc(1 + .17 * var(--dusk, 0)));
+  transition: filter 4s ease;
+}
+.painting .actors {
+  position: absolute;
+  left: 55%;
+  top: 45%;
+  width: 45%;
+  height: 55%;
+  pointer-events: none;
+  filter: brightness(calc(1 + .12 * var(--sun, 0)));
+}
+#fireworks { z-index: 2 }
+.cover .snow { z-index: 2 }
+.cover .greeting, .cover .quest { z-index: 3 }
+.cover header { z-index: 4 }
+/* Small, short-lived points of light trail the smoothed pointer. */
+.snow-spark {
+  position: absolute;
+  width: var(--size);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  color: #b6f3ff;
+  filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 6px currentColor);
+  pointer-events: none;
+  animation: snow-spark-fade 980ms ease-out both;
+}
+.snow-spark:nth-child(odd) { color: #ffe3a2 }
+.snow-spark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: white;
+  clip-path: polygon(50% 0, 60% 39%, 100% 50%, 60% 61%, 50% 100%, 40% 61%, 0 50%, 40% 39%);
+}
+@keyframes snow-spark-fade {
+  0% { opacity: 0; transform: scale(.2) }
+  16% { opacity: .94; transform: scale(1) rotate(12deg) }
+  100% { opacity: 0; transform: translate(var(--drift-x), var(--lift)) scale(.12) rotate(95deg) }
+}
+.meteor {
+  position: absolute;
+  top: 1%;
+  width: clamp(92px, 14vw, 220px);
+  height: 2px;
+  rotate: -26deg;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #fff, #ffd48388 22%, transparent 98%);
+  filter: drop-shadow(0 0 4px #ffcd7a);
+  animation: shooting-star 2.4s ease-out both;
+}
+.meteor::before { content: "✦"; position: absolute; translate: -50% -50%; font-size: 25px; color: #fff6cf }
+@keyframes shooting-star {
+  0% { opacity: 0; transform: translateX(18vw) }
+  22%, 62% { opacity: 1 }
+  100% { opacity: 0; transform: translateX(-36vw) }
+}
+.tracks i {
+  position: absolute;
+  translate: -50% -50%;
+  aspect-ratio: 1;
+  opacity: 0;
+  animation: step-in-snow 17s linear infinite;
+}
+.tracks i::before, .tracks i::after {
+  content: "";
+  position: absolute;
+  width: 38%;
+  height: 86%;
+  border-radius: 65% 35% 45% 45%;
+  background: linear-gradient(#1b3879, #5773a4);
+  box-shadow: 0 2px 1px #fff2ccbc, inset 0 2px 2px #122e555c;
+  rotate: 12deg;
+}
+.tracks i::after { right: 0; rotate: -12deg; border-radius: 35% 65% 45% 45% }
+@keyframes step-in-snow {
+  0% { opacity: 0; transform: scale(.7) }
+  2%, 31% { opacity: .8; transform: scale(1) }
+  59%, 100% { opacity: 0 }
+}
+#countdown {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  height: auto;
+  min-height: 46px;
+  width: auto;
+  margin-right: auto;
+  text-align: left;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--gold);
+  text-shadow: 0 1px 5px #031630;
+  font: 600 17px/1.3 "Segoe UI", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  padding: 3px 6px;
+}
+#countdown small { display: block; font-size: 13px; font-weight: 400; color: var(--snow) }
+#countdown:hover, #countdown[aria-pressed=true] { background: #19304bca }
+#countdown[aria-pressed=true] svg { animation: swinging 1.65s ease-in-out infinite; transform-origin: top center }
+@keyframes swinging {
+  0%, 62%, 100% { rotate: 0deg }
+  15% { rotate: -17deg }
+  36% { rotate: 14deg }
+}
+#fortune-button, #fortune button {
+  width: auto; height: auto; min-height: 44px; border: 0; padding: 13px 22px;
+}
+#fortune-button { display: flex; margin: 0 auto 26px }
+#fortune {
+  width: min(91vw, 480px);
+  max-height: 90svh;
+  padding: clamp(26px, 5vw, 46px) clamp(20px, 4vw, 34px);
+  border: 1px solid #ffdc96bb;
+  border-radius: 22px;
+  color: var(--snow);
+  text-align: center;
+  background: radial-gradient(ellipse at 45% 0, #1d4764, #051a38 78%);
+  box-shadow: 0 15px 85px #0009;
+}
+#fortune::backdrop { background: #00122ec9 }
+#fortune h2 { font-size: clamp(28px, 5vw, 38px); margin: .55em 0 }
+#fortune-text { font-size: 21px; line-height: 1.46; text-wrap: balance; margin: 0 0 1.3em }
+#countdown[hidden], #fortune-button[hidden] { display: none }
+@media (max-width: 760px) {
+  #countdown { font-size: 15px; gap: 6px; padding: 0 }
+  #countdown svg { width: 20px }
+  #countdown small { font-size: 12px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tracks, .meteor, .petal-stars { display: none }
+  #countdown[aria-pressed=true] svg { animation: none }
+  .cover .painting img { transition: none }
+}
