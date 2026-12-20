@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta name="app-build" content="7ac869ca8d">
+<meta name="app-build" content="fc4d4378bb">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Camomile — Персональный помощник</title>
 <!-- Стандартная иконка Camomile; заменяется выбранной пользователем при запуске. -->
 <link rel="icon" id="app-favicon" href="assets/icons/camomile.png">
-<link rel="stylesheet" href="css/styles.css?v=a2b0220f69">
+<link rel="stylesheet" href="css/styles.css?v=27b3d6a9cd">
 </head>
 <body>
 
@@ -29,16 +29,24 @@
          появилось что-то непрочитанное. -->
     <button type="button" id="release-badge" title="Что нового">r0</button>
     <div class="tabs">
-      <button class="tab-btn active" data-tab="chat">💬 Чаты</button>
+      <div class="tab-with-count">
+        <button class="tab-btn active" data-tab="chat" title="Проекты и чаты">🗂️ Проекты</button>
+        <button type="button" id="project-pending-count" class="pending-count" hidden></button>
+      </div>
       <button class="tab-btn" data-tab="tools">🔧 Инструменты</button>
       <button class="tab-btn" data-tab="skills">🧩 Навыки</button>
-      <button class="tab-btn" data-tab="prompts">📋 Задачи</button>
+      <div class="tab-with-count">
+        <button class="tab-btn" data-tab="prompts" title="Задачи и расписание">📋 Задачи</button>
+        <button type="button" id="job-pending-count" class="pending-count" hidden></button>
+      </div>
       <button class="tab-btn" data-tab="strategies">🧭 Стратегии</button>
       <button class="tab-btn" data-tab="memory">🧠 Память</button>
       <button class="tab-btn" data-tab="files">📎 Файлы</button>
       <button class="tab-btn" data-tab="knowledge">📚 Знания</button>
+      <button class="tab-btn" data-tab="mail" title="Связь с агентами коллег через Exchange" hidden>✉️ Связь</button>
     </div>
     <span id="connection-status"><span class="status-dot offline"></span></span>
+    <button id="learning-btn" type="button" title="Освоение Camomile · экскурсия и практикумы" aria-label="Освоение Camomile">🎓</button>
     <a id="user-guide-link" href="doc/user/index.html" target="_blank" rel="noopener" title="Руководство пользователя" aria-label="Руководство пользователя">?</a>
     <button id="settings-btn" title="Настройки">⚙</button>
   </header>
@@ -51,14 +59,12 @@
     </div>
     <div class="sidebar-list" id="sidebar-list"></div>
     <div class="sidebar-footer">
-      <button class="btn btn-primary btn-block" id="sidebar-new-btn">+ Создать</button>
+      <button class="btn btn-primary btn-block" id="sidebar-new-btn"><span aria-hidden="true">💬</span> + Чат</button>
       <div class="sidebar-footer-row" id="chat-io-row">
-        <button class="btn btn-secondary btn-sm" id="chat-export-btn" title="Выгрузить текущий чат в файл">⬆ Экспорт чата</button>
-        <button class="btn btn-secondary btn-sm" id="chat-import-btn" title="Загрузить чат из файла">⬇ Импорт чата</button>
       </div>
       <div class="sidebar-footer-row" id="chats-io-row">
-        <button class="btn btn-secondary btn-sm" id="chats-export-btn" title="Выгрузить несколько чатов с выбором">📦 Экспорт чатов</button>
-        <button class="btn btn-secondary btn-sm" id="chats-import-btn" title="Загрузить несколько чатов из архива">📥 Импорт чатов</button>
+        <button class="btn btn-secondary btn-sm" id="chats-export-btn" title="Скачать архив одного или нескольких чатов для переноса">📦 Экспорт</button>
+        <button class="btn btn-secondary btn-sm" id="chats-import-btn" title="Восстановить чаты из файла экспорта">📥 Импорт</button>
       </div>
     </div>
   </aside>
@@ -67,6 +73,7 @@
   <main id="main">
     <!-- CHAT PANEL -->
     <div class="panel active" id="panel-chat">
+      <button class="btn btn-secondary btn-sm" id="chat-project-link" hidden></button>
       <div id="chat-messages">
         <div class="empty-state">
           <div class="icon">💬</div>
@@ -74,6 +81,8 @@
         </div>
       </div>
       <div id="chat-input-area">
+        <div class="chat-toolbar" id="chat-toolbar"></div>
+        <div id="chat-work-actions"></div>
         <!-- Строка состояния агента живёт ЗДЕСЬ, а не в ленте сообщений.
              Пока она была последним элементом ленты, её уносило вверх
              растущим ответом: на самом длинном ходе — с вызовами
@@ -88,14 +97,17 @@
              Когда открыта панель плана, этот же список переезжает внутрь
              текущего шага плана — см. _renderToolTrack. -->
         <div id="tool-track-host" hidden></div>
-        <div class="chat-toolbar" id="chat-toolbar"></div>
+        <div id="chat-media-files" class="chat-media-files" hidden></div>
+        <div id="chat-media-route" class="chat-media-route" role="status" hidden></div>
+        <button type="button" class="link-btn" id="chat-media-edit" hidden>Изменить запрос с вложениями</button>
         <div id="chat-input-row">
           <textarea id="chat-input" placeholder="Введите сообщение (Shift+Enter для новой строки)" rows="1"></textarea>
-          <button type="button" id="chat-expand-btn" title="Развернуть поле промпта" aria-label="Развернуть поле промпта" aria-haspopup="dialog">⤢</button>
-          <button id="prompt-pick-btn" title="Выбрать задачу">📋</button>
-          <button id="voice-btn" title="Голосовой ввод">🎙</button>
-          <button id="stop-btn" title="Прервать работу агента" hidden>⏹</button>
-          <button id="send-btn" title="Отправить">▶</button>
+          <button type="button" class="composer-action" id="chat-expand-btn" title="Развернуть поле промпта" aria-label="Развернуть поле промпта" aria-haspopup="dialog">⛶</button>
+          <button type="button" class="composer-action" id="chat-media-btn" title="Подготовить запрос с вложениями" aria-label="Запрос с вложениями" aria-haspopup="dialog">📎</button>
+          <button type="button" class="composer-action" id="prompt-pick-btn" title="Выбрать задачу" aria-label="Выбрать задачу" aria-haspopup="dialog">📋</button>
+          <button type="button" class="composer-action" id="voice-btn" title="Голосовой ввод" aria-label="Голосовой ввод" aria-pressed="false">🎤</button>
+          <button type="button" class="composer-action" id="stop-btn" title="Прервать работу агента" aria-label="Прервать работу агента" hidden>■</button>
+          <button type="button" class="composer-action" id="send-btn" title="Отправить" aria-label="Отправить">➤</button>
         </div>
       </div>
     </div>
@@ -138,6 +150,7 @@
     <div class="panel" id="panel-prompts">
       <div style="padding:16px 20px; border-bottom:1px solid var(--border); display:flex; gap:8px; align-items:center;">
         <h3 style="flex:1;">Библиотека задач</h3>
+        <button class="btn btn-secondary btn-sm" id="job-triggers-btn" title="Открыть расписание всех задач и журналы запусков">Расписание</button>
         <!-- Первая кнопка слева — переключатель плотности списка.
              Своя на каждый раздел: в инструментах компактный вид нужен почти
              всегда (их десятки), а в задачах — редко. -->
@@ -153,8 +166,9 @@
     <div class="panel" id="panel-strategies">
       <div class="strategy-workspace-header">
         <h3>Стратегии</h3>
+        <a class="modal-help" href="doc/user/strategies.html#strategies--создать-собственную-стратегию" target="_blank" rel="noopener noreferrer" title="Открыть справку по редактору стратегий в новой вкладке">Справка</a>
         <button type="button" class="btn btn-secondary btn-sm" id="strategy-add-folder">📁 Папка</button>
-        <button type="button" class="btn btn-primary btn-sm" id="strategy-add">+ Создать</button>
+        <button type="button" class="btn btn-primary btn-sm" id="strategy-add">+ Стратегия</button>
         <label class="btn btn-secondary btn-sm strategy-import-label" id="strategy-import-label" for="strategy-import">📥 Импорт</label>
         <input id="strategy-import" type="file" accept=".json,application/json" class="strategy-import-input" aria-label="Импорт стратегии JSON">
       </div>
@@ -197,7 +211,7 @@
         <h3 style="flex:1;">База знаний</h3>
         <button class="btn btn-primary btn-sm" id="kb-add-files" title="Добавить файлы в базу знаний">＋ Файлы</button>
         <button class="btn btn-secondary btn-sm" id="kb-add-folder" title="Добавить папку с вложенными">＋ Папка</button>
-        <button class="btn btn-secondary btn-sm" id="kb-add-remote" title="Подключить Confluence или xWiki как источник страниц">🌐 Удалённый источник</button>
+        <button class="btn btn-secondary btn-sm" id="kb-add-remote" title="Подключить веб-сайт, Confluence или xWiki как источник страниц">🌐 Удалённый источник</button>
         <button class="btn btn-secondary btn-sm" id="kb-check" title="Сравнить размер и время изменения файлов с базой, не читая их">Проверить изменения</button>
         <button class="btn btn-secondary btn-sm" id="kb-reindex" title="Выбранные, изменённые или все документы">⟳ Переиндексировать</button>
         <button class="btn btn-secondary btn-sm" id="kb-remove" title="Удалить выбранные документы из базы. Файлы на диске не изменятся" disabled>🗑 Удалить из базы</button>
@@ -205,6 +219,13 @@
         <button class="btn btn-secondary btn-sm" id="kb-import" title="Загрузить базу из выгрузки">📥 Импорт</button>
       </div>
       <div class="kb-container" id="kb-container"></div>
+    </div>
+    <div class="panel" id="panel-mail">
+      <div class="strategy-workspace-header">
+        <h3>Связь с коллегами</h3>
+        <button type="button" class="btn btn-primary btn-sm" id="mail-create" title="Подключить агента коллеги через личные ящики Exchange">+ Создать</button>
+      </div>
+      <div id="mail-workspace"></div>
     </div>
   </main>
 
@@ -219,6 +240,7 @@
     <div id="plan-resizer" title="Потяните, чтобы изменить ширину. Двойной щелчок возвращает ширину по умолчанию"></div>
     <div class="plan-panel-header">
       <span class="plan-panel-title">🗂 План задачи</span>
+      <button type="button" class="btn btn-secondary btn-sm" id="plan-branches-btn" title="Посмотреть ход и результаты подзадач чата" hidden><span aria-hidden="true">↳</span> Подзадачи</button>
       <button type="button" id="plan-panel-hide" title="Скрыть панель плана">✕</button>
     </div>
     <div class="plan-panel-body" id="plan-panel-body"></div>
@@ -228,6 +250,6 @@
 <!-- MODALS CONTAINER -->
 <div id="modals"></div>
 
-<script src="app.min.js?v=7ac869ca8d"></script>
+<script src="app.min.js?v=fc4d4378bb"></script>
 </body>
 </html>

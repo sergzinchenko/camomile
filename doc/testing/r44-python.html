@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>Утренняя сводка в Python. Практикум Camomile 44</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f6f9fa;--ink:#112f46;--muted:#486377;--line:#c8d8dd;--paper:#fff;--accent:#007569;--soft:#ddf3ef;--warn:#a24014;--bar:#122f45;--pad:clamp(20px,5vw,88px)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e2230;--ink:#eef7ff;--muted:#b3cbda;--line:#395161;--paper:#172f42;--accent:#70e1cb;--soft:#143e42;--warn:#ffba81;--bar:#081822}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(16px,min(1.48vw,2.52vh),23px)/1.44 'Segoe UI',Arial,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit;max-width:100%}
+button,select{border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--paper);padding:.53em .88em;font-size:.91em;font-weight:600;line-height:1.28;transition:background .14s}
+button:hover,select:hover{background:var(--soft);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+button.primary,button[aria-pressed=true],button[aria-current=step]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+button.primary:hover,button[aria-pressed=true]:hover{filter:brightness(.91)}
+:focus-visible,summary:focus-visible{outline:3px solid #e48a3a;outline-offset:3px}
+h1:focus{outline:none}
+header,footer,.row,.tabs{display:flex;align-items:center;gap:.55em}
+.row,.tabs{flex-wrap:wrap}
+header,footer{padding:10px var(--pad);font-size:clamp(15px,1.26vw,19px)}
+header{background:var(--bar);color:#fff}
+header button{background:transparent;border-color:#587181;color:#fff}
+header button:hover{background:#294f67;border-color:#79dcca}
+header strong{letter-spacing:-.04em;font-size:1.22em}
+header span{color:#b4d7de}
+footer{background:var(--paper);border-top:1px solid var(--line);position:relative}
+footer b{font-variant-numeric:tabular-nums}
+progress{appearance:none;position:absolute;top:-3px;left:0;width:100%;height:4px;border:0;background:var(--line)}
+progress::-webkit-progress-bar{background:var(--line)}
+progress::-webkit-progress-value{background:var(--accent)}
+progress::-moz-progress-bar{background:var(--accent)}
+.push{margin-left:auto}
+main{overflow:auto;scrollbar-gutter:stable both-edges;overscroll-behavior:contain}
+section{margin:auto;min-height:100%;max-width:1620px;padding:clamp(24px,4vh,58px) calc(var(--pad) - 12px);display:flex;flex-direction:column;justify-content:center;gap:clamp(16px,3.2vh,40px)}
+[hidden]{display:none!important}
+h1,h2,h3,p,ol,ul,figure{margin:0}
+h1{font-size:clamp(32px,min(3.55vw,6.1vh),66px);line-height:1.08;letter-spacing:-.038em;text-wrap:balance}
+h2{font-size:1.37em;line-height:1.18;letter-spacing:-.02em}
+h3{font-size:1em}
+.kicker,.flag{font-size:.77em;font-weight:700;letter-spacing:.115em;text-transform:uppercase;color:var(--accent)}
+.kicker{margin-bottom:10px}
+.lead{font-size:1.16em;line-height:1.4;max-width:72ch;text-wrap:pretty}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,82px);align-items:center}
+.visual{grid-template-columns:1.48fr 1fr;gap:3vw}
+.cols>*{min-width:0}
+.stack,figure{display:grid;gap:clamp(12px,2.3vh,26px);align-content:center;min-width:0}
+.stack>*{min-width:0}
+p,li,code,button,figcaption,td,th,small,label{overflow-wrap:anywhere}
+li+li{margin-top:.65em}
+ol,ul{padding-left:1.43em}
+li::marker{font-weight:bold;color:var(--accent)}
+.note{border-left:4px solid var(--accent);padding:.42em 0 .42em 1em;color:var(--muted)}
+.warning{border-color:var(--warn);color:var(--warn)}
+small,figcaption,.muted,.field-hint{font-size:.86em;color:var(--muted);line-height:1.38}
+code,pre,textarea{font: .9em/1.45 Consolas,monospace}
+code{color:var(--accent);font-weight:bold}
+pre,textarea,input:not([type=checkbox]){margin:0;border:1px solid var(--line);border-radius:7px;background:var(--paper);padding:.7em}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{width:100%;resize:vertical;display:block}
+label{font-weight:600}
+input[type=checkbox]{accent-color:var(--accent);width:1.17em;height:1.17em;margin:.2em .6em 0 0;flex-shrink:0}
+.check{display:flex;align-items:start;cursor:pointer;font-weight:400}
+.form-group{display:grid;gap:.35em}
+input[type=file]{font-size:.9em;width:100%}
+input::file-selector-button{margin-right:.6em;cursor:pointer}
+.zoom{padding:0;border:0;background:white;cursor:zoom-in;display:block;width:100%;border-radius:3px;box-shadow:0 2px 12px #112f4610}
+.zoom img{width:100%;display:block;object-fit:contain;max-height:49vh}
+figcaption{display:flex;gap:.5em;justify-content:space-between;align-items:baseline}
+figcaption b{font-size:.92em;color:var(--accent);white-space:nowrap}
+.cover{gap:4vw;grid-template-columns:1fr 1.12fr}
+.cover h1{font-size:clamp(48px,min(5.65vw,9.3vh),100px);line-height:1.01}
+.cover h1 span{display:block;color:var(--accent)}
+.cover .lead{max-width:37ch}
+.cover .primary{padding:.75em 1.2em}
+table{width:100%;border-collapse:collapse;font-size:.92em;text-align:left}
+th,td{border-bottom:1px solid var(--line);padding:.54em .35em;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+td:first-child{font-weight:600}
+.big{font-size:clamp(50px,6vw,105px);font-weight:700;color:var(--accent);letter-spacing:-.06em;line-height:1}
+.tight{gap:.65em}
+details{border-top:1px solid var(--line);padding:.5em 0}
+summary{cursor:pointer;color:var(--accent);font-weight:600}
+details[open] summary{margin-bottom:.55em}
+dialog{max-width:min(1060px,96vw);width:100%;max-height:94dvh;padding:0;color:var(--ink);border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+dialog::backdrop{background:#061a2cdc}
+dialog .top{background:var(--paper);position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:14px 22px;border-bottom:1px solid var(--line)}
+dialog .top h2{font-size:1.12em;overflow-wrap:anywhere}
+#content{padding:22px}
+#content nav,.list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+nav button,.list button{text-align:left}
+#modal.lightbox{max-width:98vw;width:fit-content}
+.lightbox #content{padding:0;overflow:auto;max-height:calc(94dvh - 80px)}
+.lightbox img{display:block;max-width:96vw;max-height:calc(94dvh - 90px);cursor:zoom-in}
+.lightbox img.full{max-height:none;max-width:none;cursor:zoom-out}
+.good{color:var(--accent)}
+.bad{color:var(--warn)}
+#prompt{height:32vh}
+@media(min-width:901px) and (max-height:750px){
+section{gap:17px;padding-block:20px}.stack,figure{gap:13px}.zoom img{max-height:47vh}
+}
+@media(max-width:900px){
+body{font-size:17px}main{scrollbar-gutter:auto}
+section{padding:28px var(--pad);justify-content:flex-start;gap:24px}
+.cols,#content nav{grid-template-columns:1fr;gap:20px}
+.visual>figure{order:2}.zoom img{max-height:none}
+header,footer{gap:6px;padding:10px 14px}header span,#chapter{display:none}
+header strong{font-size:1em}header button,footer button{padding:9px 10px}
+.cover h1{font-size:clamp(43px,9vw,66px)}
+#prompt{height:15em}
+}
+@media(max-width:560px){
+header strong{display:none}header button{flex-grow:1}.list{grid-template-columns:1fr}
+#content{padding:14px}dialog .top{padding:12px}
+table{font-size:.86em}h1{font-size:30px}
+}
+section{max-width:1530px}
+.stack{align-items:start}
+.stack>*{width:100%}
+.stack>button{width:auto}
+.stack p+p,#result p,#remedy p{margin-top:.6em}
+.stack>p+p{margin-top:0}
+input,textarea{min-width:0;width:100%}
+input[type=checkbox]{width:1.2em}
+.sample,.manifest,.diagram{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,2.1vw,38px);display:grid;gap:1em}
+.sample{padding:1.18em;gap:.7em}
+.manifest{border-top:6px solid var(--accent);box-shadow:0 12px 45px #122f450e;gap:.8em}
+.manifest>.row:first-child{letter-spacing:.13em;font-size:.86em}
+.stamp{border-block:1px dashed var(--line);padding:.5em 0;color:var(--muted)}
+.tally{display:flex;align-items:center;justify-content:space-between;font-size:.9em}
+.tally strong{display:block;color:var(--accent);font-size:clamp(38px,5vw,86px);line-height:1.1;letter-spacing:-.05em}
+.tally i{font-style:normal;font-size:2em}
+.quiet{font-size:.89em;color:var(--muted);min-height:2.9em}
+.numbers {font-variant-numeric:tabular-nums}
+.numbers :is(td,th):not(:first-child){text-align:right}
+.numbers .bad,#totals tr:last-child td{font-weight:700}
+#totals tr:last-child td{background:var(--soft)}
+#reference td:last-child{color:var(--warn)}
+.quote{margin:0;border-left:.23em solid var(--accent);padding:.75em 1.15em;background:var(--paper)}
+.quote p+p{margin-top:.62em}
+.choices>button{text-align:left;padding:.95em 1.15em;width:100%;font-size:1em;font-weight:500}
+.finding{display:grid;grid-template-columns:1fr auto;align-items:center;border-bottom:1px solid var(--line);padding:.5em 0}
+.finding b{grid-column:2;grid-row:1/3;font-size:2em}
+.finding span{color:var(--muted)}
+.checks label{cursor:pointer;line-height:1.45}
+.checks input[type=checkbox]{width:1.2em;margin-right:.65em}
+#vote,#recall{min-height:3em}
+#content .row{margin-top:1em}
+#filesList{display:grid;gap:.55em}
+#filesList button{text-align:left}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;background:var(--bar);color:white;padding:.7em 1em;border-radius:8px;max-width:94vw;z-index:5}
+#content textarea{max-height:48dvh;font:inherit}
+@media(min-width:901px) and (max-height:800px){section{padding-block:20px;gap:20px}.stack{gap:15px}}
+@media(max-width:900px){.cols,.stack{grid-template-columns:minmax(0,1fr)}.cover h1{font-size:clamp(38px,9vw,66px)}.diagram{font-size:.94em}.manifest{padding:16px}.tally strong{font-size:40px}.manifest button{padding:.65em}.diagram>div:not(.fork){width:100%}.diagram{padding:.8em}.fork div{padding:.6em .2em}.quote{padding:.65em .8em}}
+@media(max-width:560px){.numbers{font-size:.86em}.numbers th,.numbers td{padding:.65em .14em}.numbers th{font-size:.94em}.numbers th:first-child{width:29%}.manifest{gap:14px}.manifest button{font-size:.86em}.cover{gap:20px}.stack{gap:14px}#toast{width:90vw}}
+.workshop-logo{flex:none;object-fit:contain}@media(max-width:560px){.workshop-logo{width:28px;height:28px}header{padding-inline:9px;gap:4px}header button{padding-inline:6px;min-width:0}}
+#trace summary{font-size:1.04em}#trace p{margin-bottom:.55em}
+#selectRows .check{font-weight:600;align-items:center}
+#selectRows input{margin-top:0}
+.choices button[aria-pressed=true] small{color:inherit}
+.cover h1{font-size:clamp(42px,min(5vw,9vh),92px)}
+#content pre{margin:12px 0;white-space:pre-wrap}
+@media(max-width:560px){#selectRows th:first-child{width:37%}#selectRows td:nth-child(2){font-size:.92em}#selectRows input{margin-right:.3em}#selectRows th{font-size:.9em}#selectRows td{font-size:.95em}#selectRows th:last-child{width:17%}.cover h1{font-size:38px}}
+</style></head>
+<body>
+<header><img class="workshop-logo" alt="Camomile" width="36" height="36" src="data:image/png;base64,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"><strong>Camomile</strong><span> / Практикум 44</span>
+<button class="push" id="menu" title="Открыть список слайдов">Слайды</button>
+<button id="files" title="Открыть накладную, запрос, эталон и шаблон">Материалы</button>
+<button id="theme" title="Сменить светлую или тёмную тему">Тема</button>
+<button id="full" title="Перейти в полноэкранный режим" aria-label="На весь экран">⛶</button></header><main id="deck">
+<section data-title="Кого взять в работу?" data-ch="Утренняя сводка">
+<div class="cols cover">
+<div class="stack">
+<h1>Сводка смены <span>в Python</span></h1>
+<p class="lead">В девять утра руководителю поддержки нужен список просроченных заявок. С какой начать?</p>
+<p>Песочница Python прочитает две таблицы и подготовит Excel. Вы проверите расчёт, сохраните код и повторите задачу для следующей смены.</p>
+<div class="row"><button data-go="4">К файлам и запуску</button></div>
+</div>
+<div class="manifest">
+<div class="row"><b>ПОНЕДЕЛЬНИК</b><span class="push">09:00</span></div>
+<div class="stamp">Обе заявки открыты. Какую разбираем первой?</div>
+<div class="stack choices tight">
+<button data-start="net">Сеть<br><small>Прошло 265 мин при норме 240 мин</small></button>
+<button data-start="mail">Почта<br><small>Прошло 92 мин при норме 60 мин</small></button>
+</div>
+<p role="status" id="start" class="quiet">Сравните, на сколько минут каждая заявка вышла за свой срок.</p>
+</div></div></section>
+
+<section data-title="Кого включить в отчёт?" data-ch="Правило расчёта">
+<h1>Кого включить в утренний отчёт?</h1>
+<p class="lead">Нужны только открытые заявки, которые уже вышли за срок. Выберите строки, а затем проверьте себя.</p>
+<div class="cols visual">
+<div class="stack">
+<table id="selectRows" class="numbers"><thead><tr><th>Заявка</th><th>Статус</th><th>Минут</th><th>Норма</th></tr></thead><tbody></tbody></table>
+<div class="row"><button class="primary" id="grade">Проверить выбор</button><button id="clear">Снять отметки</button></div>
+</div>
+<div class="stack">
+<h2>Правило смены</h2>
+<p>Вычтите норматив из прошедшего времени. Если получилось ровно ноль, просрочки ещё нет.</p>
+<p id="gradeText" role="status" class="note">На заявку с высоким приоритетом отводится 60 минут, с обычным приоритетом 240 минут. Закрытые заявки исключите.</p>
+</div></div></section>
+
+<section data-title="Как работает песочница" data-ch="Распределение работы">
+<h1>Что делает агент, а что делает Python?</h1>
+<p class="lead">Песочница запускает код в изолированной среде браузера. Вы определяете правило и решаете, какие данные разрешить использовать.</p>
+<div class="cols">
+<div class="stack">
+<h2>Агент готовит запуск</h2>
+<p>Вы просите сводку за понедельник. Агент передаёт программе день и разрешает ей запрашивать доступные в чате инструменты.</p>
+<p>После расчёта агент получает итог и ссылку на файл. Вы можете скачать таблицу и проверить строки.</p>
+</div>
+<div class="stack">
+<h2>Python выполняет расчёт</h2>
+<ol>
+<li>Вызывает инструмент чтения для списка заявок и ещё раз для нормативов.</li>
+<li>Сопоставляет строки по приоритету, исключает закрытые заявки и считает просрочку.</li>
+<li>Сортирует список и создаёт книгу Excel.</li>
+</ol>
+</div></div>
+<p class="note">Два обращения к файлам происходят внутри одного запуска Python. Для каждого действуют разрешения и лимит вызовов чата.</p></section>
+
+<section data-title="Файлы и настройки" data-ch="Практика в Camomile">
+<h1>Подготовьте учебный чат</h1>
+<div class="cols">
+<div class="stack">
+<h2>Скачайте обе таблицы</h2>
+<p><b>tickets.csv</b> содержит по пять заявок за понедельник и вторник. В <b>limits.csv</b> записано, сколько минут даётся на каждый приоритет.</p>
+<div class="row"><button data-file="tickets.csv" class="primary">Скачать tickets.csv</button><button data-file="limits.csv" class="primary">Скачать limits.csv</button></div>
+<div class="row"><button data-look>Посмотреть данные</button></div>
+</div>
+<ol>
+<li>Откройте «Файлы» в Camomile. Нажмите «+ Добавить файлы» и выберите оба файла. Сохраните исходные имена без пометок о копиях.</li>
+<li>В «Проектах» откройте учебный проект. Нажмите «+ Чат» и назовите его «Утро поддержки».</li>
+<li>Выберите модель с поддержкой инструментов. Под перепиской включите навыки <b>SandBox</b> и <b>Файлы</b>.</li>
+</ol>
+</div>
+<small>Обе таблицы вымышлены. Упражнения на слайдах работают без сети. При запуске в агенте модель расходует токены.</small>
+</section>
+
+<section data-title="Первый запуск" data-ch="Практика в Camomile">
+<h1>Запустите расчёт за понедельник</h1>
+<p class="lead">Скопируйте запрос с готовым кодом в учебный чат. Нажмите «Отправить» один раз. На первом запуске загрузка Python может занять время.</p>
+<div class="cols">
+<div class="stack">
+<h2>Задание для агента</h2>
+<p id="brief" class="quote">Запусти приложенный код в SandBox за понедельник. Пусть Python сам прочитает заявки и нормативы. Верни Excel и назови заявки в порядке убывания просрочки.</p>
+<div class="row"><button data-copy="first" class="primary">Копировать запрос с кодом</button><button data-read="first">Посмотреть</button></div>
+</div>
+<div class="stack">
+<h2>Как понять, что всё получилось</h2>
+<p>Дождитесь завершения запуска. Под ответом откройте <b>late.xlsx</b>. На листе «К разбору» должны быть две строки данных.</p>
+<p>Если агент запросит разрешение, сверьте название файла с учебной парой. При ошибке чтения проверьте доступ и совпадение имён.</p>
+</div></div>
+</section>
+
+<section data-title="Вызовы инструментов из Python" data-ch="Диагностика">
+<h1>Какие инструменты вызвал Python?</h1>
+<div class="cols">
+<div class="stack">
+<h2>В своём чате</h2>
+<p>Раскройте «Инструменты Python» под вызовом песочницы. Выберите строку, чтобы увидеть запрос и ответ. Часть данных журнал скрывает.</p>
+<p>Нажмите 🔧 под перепиской. В разделе «Вызовы инструментов» выберите <b>Python</b>. Так можно отличить прямое чтение из программы от вызова модели.</p>
+<p>Для одного запуска нажмите 🐍, найдите его по времени и откройте через 🔍. Кнопка «Лог» сохранит журнал вместе с кодом и выводом.</p>
+</div>
+<div class="stack">
+<h2>Пример журнала</h2>
+<p class="muted">Раскройте оба вызова. Запись 2/0 означает два вызова без ошибок.</p>
+<div id="trace"></div>
+<p class="note">Если журнал пуст, проверьте, разрешили ли вы программе вызывать инструменты.</p>
+</div></div></section>
+<section data-title="Проверка расчёта" data-ch="Стабилизация кода">
+<h1>Успешный запуск ещё нужно проверить</h1>
+<p class="lead">Представьте, что Excel открылся, но в нём три заявки. Выберите лишнюю строку и выясните, какое правило нарушено.</p>
+<div class="cols">
+<div class="stack choices">
+<button data-flaw="mail">Почта, 32 минуты сверх срока</button>
+<button data-flaw="printer">Принтер, 0 минут сверх срока</button>
+<button data-flaw="net">Сеть, 25 минут сверх срока</button>
+<p id="flaw" role="status" class="quiet">Сравните фактическое время с нормативом.</p>
+</div>
+<div class="stack">
+<h2>Эталон понедельника</h2>
+<table class="numbers" id="mon"></table>
+<p>«Телефон» закрыт. «Сканер» ещё укладывается в срок. «Принтер» достиг границы ровно в 240 минут.</p>
+<button data-read="fix">Как попросить исправление</button>
+</div></div></section>
+
+<section data-title="Сохранение проверенной версии" data-ch="Стабилизация кода">
+<h1>Сохраните код, который прошёл проверку</h1>
+<div class="cols">
+<div class="stack">
+<h2>Что должно оставаться постоянным</h2>
+<p>Программа берёт нормативы из файла и проверяет каждую заявку по одному правилу. Меняться будут день и содержимое таблиц.</p>
+<p>Перед сохранением повторите запуск за понедельник. Сверьте обе строки и порядок в Excel. Если пришлось исправлять программу, выберите последний удачный запуск.</p>
+</div>
+<div class="stack">
+<h2>Как сохранить сценарий</h2>
+<ol>
+<li>Нажмите 🐍 под перепиской. В «Задачах песочницы» откройте удачный запуск через 🔍.</li>
+<li>Нажмите «Сохранить как сценарий». Назовите его <b>Утро поддержки</b>.</li>
+<li>Проверьте параметры по умолчанию. В поле должно быть <b>{"day":"Пн"}</b>. Нажмите «Сохранить версию».</li>
+</ol>
+</div></div>
+<p class="note">Сценарий хранит код и параметры. Таблицы он заново читает при каждом запуске. Для новой редакции сохраните ещё одну версию.</p>
+</section>
+
+<section data-title="Повтор за вторник" data-ch="Проверка версии">
+<h1>Проверьте тот же код на данных вторника</h1>
+<div class="cols">
+<div class="stack">
+<h2>Запустите сохранённую версию</h2>
+<p>Нажмите 🐍 и откройте «Мои Python-сценарии». У «Утро поддержки» выберите «Подготовить запуск в чате». При совпадении имён проверьте дату версии.</p>
+<p>Оставьте подготовленную команду и добавьте к ней фразу для вторника. Отправьте сообщение.</p>
+<p class="quote" id="tuesday">Передай параметр day со значением «Вт». Используй сохранённую версию без изменения кода. Верни Excel и сводку.</p>
+<button data-copy="tuesday">Копировать дополнение</button>
+</div>
+<div class="stack">
+<h2>Что должно измениться?</h2>
+<p>В файле уже есть обе смены. Откройте свежий Excel, затем покажите эталон.</p>
+<button class="primary" id="reveal">Показать эталон вторника</button>
+<div id="tue" class="stack tight" hidden><table class="numbers"></table>
+<p>Если снова видите «Почту» и «Сеть», проверьте параметр дня и время запуска. Сравните с понедельником содержимое файла, а не только число строк.</p></div>
+</div></div></section>
+
+<section data-title="Как превратить чат в задачу" data-ch="Повторяемая задача">
+<h1>Сохраните поручение через «Как задача»</h1>
+<p class="lead">Сценарий хранит проверенный расчёт. В задаче вы указываете, какой день спросить у сотрудника и в каком виде вернуть результат.</p>
+<div class="cols">
+<div class="stack">
+<h2>В чате «Утро поддержки»</h2>
+<ol>
+<li>Под перепиской нажмите «Как задача». На шаге «Описание» назовите её «Сводка к началу смены».</li>
+<li>На шаге «Текст и переменные» вы увидите первое сообщение чата. Замените его текстом из блока «Текст для повторений».</li>
+</ol>
+<p class="muted">Если в переписке много уточнений, «Собрать с моделью» поможет собрать черновик. Перед отправкой переписки провайдеру проверьте её содержимое.</p>
+</div>
+<div class="stack">
+<h2>Текст для повторений</h2>
+<p id="job" class="quote">Запусти сохранённый Python-сценарий «Утро поддержки» с параметром day, равным «{{day}}». Если версий несколько, уточни выбор. Не меняй код. Верни late.xlsx и перечисли открытые просроченные заявки по убыванию просрочки. При ошибке сообщи причину и остановись.</p>
+<button data-copy="job" class="primary">Копировать текст задачи</button>
+<button id="pin">Как закрепить конкретную версию</button>
+</div></div></section>
+
+<section data-title="Запуск из раздела «Задачи»" data-ch="Повторяемая задача">
+<h1>Что будет выбирать сотрудник?</h1>
+<div class="cols">
+<div class="stack">
+<h2>Завершите настройку</h2>
+<p>Под текстом задачи найдите переменную <b>day</b>. Введите подсказку «День смены». В поле вариантов укажите Пн и Вт через точку с запятой.</p>
+<p>В «Доступ и знания» сохраните набор чата с навыками «Файлы» и «SandBox». Проверьте модель. Сохраните задачу.</p>
+<p>Откройте «Задачи», найдите «Сводка к началу смены» и нажмите «Использовать». Выберите день. Если текст появился в строке ввода, нажмите «Отправить».</p>
+</div>
+<div class="stack">
+<h2>Попробуйте на учебных данных</h2>
+<div class="row"><button data-day="Пн">Понедельник</button><button data-day="Вт">Вторник</button></div>
+<table class="numbers" id="shift"></table>
+<p id="shiftResult" role="status"></p>
+<small>Это эталон для сверки. Реальный запуск выполняйте в Camomile, в том же профиле браузера, где сохранили сценарий и подключили файлы.</small>
+</div></div></section>
+
+<section data-title="Когда сводка готова к повторению" data-ch="Итог">
+<h1>Две строки вчера и две сегодня</h1>
+<p class="lead">Оба запуска прошли без ошибок. Достаточно ли этого, чтобы передать задачу следующей смене?</p>
+<div class="cols">
+<div class="stack choices">
+<button data-last="count">Да, число строк в Excel совпало.</button>
+<button data-last="proof">Сначала сверю названия и минуты за оба дня, версию сценария и чтение нужных файлов.</button>
+<p class="note" role="status" id="last">Во вторник первой должна быть другая заявка.</p>
+</div>
+<div class="stack">
+<h2>Когда повторять, а когда дорабатывать</h2>
+<p>Для новой смены с такой же структурой данных достаточно поменять параметр. Если изменились названия столбцов или правило просрочки, проверьте код ещё раз и сохраните новую версию.</p>
+<p>Для запуска по расписанию сначала убедитесь, что исходные файлы доступны без вашего участия и что день не останется вчерашним.</p>
+<div class="row"><button data-go="6">К журналу</button><button id="restart">Пройти заново</button></div>
+</div></div></section>
+</main>
+<footer><progress aria-label="Прогресс презентации"></progress><button id="prev">← Назад</button><b id="num"></b><span id="chapter"></span><button class="primary push" id="next">Далее →</button></footer>
+<dialog id="modal" aria-labelledby="modalHeading"><div class="top"><h2 id="modalHeading"></h2><button class="push" id="close">Закрыть</button></div><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="application/json" id="kit">{"tickets.csv":"day;ticket;priority;status;minutes\nПн;Почта;Высокий;Открыта;92\nПн;Принтер;Обычный;Открыта;240\nПн;Телефон;Высокий;Закрыта;160\nПн;Сеть;Обычный;Открыта;265\nПн;Сканер;Высокий;Открыта;40\nВт;Портал;Обычный;Открыта;330\nВт;Телефон;Высокий;Открыта;60\nВт;Почта;Высокий;Закрыта;92\nВт;Пропуск;Высокий;Открыта;66\nВт;Принтер;Обычный;Открыта;180\n","limits.csv":"priority;limit\nВысокий;60\nОбычный;240\n","main.py":"import csv, io, json\nfrom openpyxl import Workbook\n\nasync def table(filename):\n    reply = await agent.call_tool(\"read_file\", {\"file\": filename})\n    if reply.get(\"error\") or reply.get(\"truncated\") or not reply.get(\"content\"):\n        raise ValueError(\"Нет полных данных: \" + filename)\n    return list(csv.DictReader(io.StringIO(reply[\"content\"].lstrip(\"\\ufeff\")), delimiter=\";\"))\n\nday = agent.params[\"day\"]\ntickets = await table(\"tickets.csv\")\nrules = await table(\"limits.csv\")\nlimits = {r[\"priority\"]: int(r[\"limit\"]) for r in rules}\nif not limits or len(limits) != len(rules):\n    raise ValueError(\"Проверьте нормативы\")\ntoday = [r for r in tickets if r[\"day\"] == day]\nif not today:\n    raise ValueError(\"Нет строк за выбранный день\")\nlate = []\nfor r in today:\n    if r[\"status\"] not in (\"Открыта\", \"Закрыта\"):\n        raise ValueError(\"Неизвестный статус\")\n    overdue = int(r[\"minutes\"]) - limits[r[\"priority\"]]\n    if r[\"status\"] == \"Открыта\" and overdue > 0:\n        late.append({\"ticket\": r[\"ticket\"], \"overdue\": overdue})\nlate.sort(key=lambda x: -x[\"overdue\"])\nbook = Workbook()\nsheet = book.active\nsheet.title = \"К разбору\"\nsheet.append([\"Заявка\", \"Просрочка, мин\"])\nfor item in late:\n    sheet.append([item[\"ticket\"], item[\"overdue\"]])\n    sheet.cell(sheet.max_row, 1).data_type = \"s\"\nsheet.column_dimensions[\"A\"].width = 28\nsheet.column_dimensions[\"B\"].width = 22\nbook.save(\"output/late.xlsx\")\nwith open(\"output/result.json\",\"w\",encoding=\"utf-8\") as f:\n    json.dump({\"day\":day,\"checked\":len(today),\"late\":late}, f, ensure_ascii=False)\n"}</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const slides=$$('section'), modal=$('#modal'), box=$('#content');
+let index=0,timeout;
+function show(n){
+  index=Math.max(1,Math.min(slides.length,Math.trunc(Number(n))||1));
+  slides.forEach((s,i)=>s.hidden=i!==index-1);
+  const el=slides[index-1], h=el.querySelector('h1');
+  $('#num').textContent=index+' / '+slides.length;
+  $('#chapter').textContent=el.dataset.ch||'Практикум';
+  $('progress').max=slides.length;$('progress').value=index;
+  $('#prev').disabled=index===1;$('#next').disabled=index===slides.length;
+  $('#deck').scrollTop=0;h.tabIndex=-1;h.focus({preventScroll:true});
+  if(location.hash!=='#'+index)history.replaceState(null,'','#'+index);
+}
+function openBox(title,html,zoom=false){
+  $('#modalHeading').textContent=title;box.innerHTML=html;modal.classList.toggle('lightbox',zoom);
+  modal.showModal();modal.scrollTop=0;
+}
+function say(msg){
+  clearTimeout(timeout);$('#toast').hidden=false;$('#toast').textContent=msg;
+  timeout=setTimeout(()=>$('#toast').hidden=true,3600);
+}
+function download(name,data){
+  const url=URL.createObjectURL(new Blob([data],{type:name.endsWith('.zip')?'application/zip':'text/plain;charset=utf-8'}));
+  const link=document.createElement('a');link.download=name;link.href=url;document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+async function copy(txt){
+  try{await navigator.clipboard.writeText(txt);return true}catch{
+    const a=document.createElement('textarea');a.value=txt;(modal.open?box:document.body).append(a);a.select();
+    try{return document.execCommand('copy')}catch{return false}finally{a.remove()}
+  }
+}
+$('#menu').onclick=()=>openBox('Слайды','<nav>'+slides.map((s,i)=>'<button data-go="'+(i+1)+'" '+(index===i+1?'aria-current="step"':'')+'>'+(i+1)+'. '+s.dataset.title+'</button>').join('')+'</nav>');
+$('#close').onclick=()=>modal.close();
+$('#theme').onclick=()=>document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';
+$('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{say('Браузер не разрешил полноэкранный режим.')}};
+$('#prev').onclick=()=>show(index-1);$('#next').onclick=()=>show(index+1);
+document.addEventListener('keydown',e=>{
+  if(modal.open||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,textarea,select'))return;
+  const n=({ArrowLeft:index-1,ArrowRight:index+1,Home:1,End:slides.length})[e.key];if(n!==undefined){e.preventDefault();show(n)}
+});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const kit=JSON.parse($('#kit').textContent);
+const lines=key=>kit[key].trim().split('\n').slice(1).map(l=>l.split(';'));
+const limits=Object.fromEntries(lines('limits.csv'));
+const tickets=lines('tickets.csv').map(([day,name,priority,status,time])=>({day,name,priority,status,time:+time,limit:+limits[priority],delay:time-limits[priority]}));
+const late=day=>tickets.filter(t=>t.day===day&&t.status==='Открыта'&&t.delay>0).sort((a,b)=>b.delay-a.delay);
+function result(day){
+ return '<thead><tr><th>Заявка</th><th>Просрочка, мин</th></tr></thead><tbody>'+late(day).map(t=>'<tr><td>'+t.name+'</td><td>'+t.delay+'</td></tr>').join('')+'</tbody>';
+}
+$('#mon').innerHTML=result('Пн');$('#tue table').innerHTML=result('Вт');
+const monday=tickets.filter(t=>t.day==='Пн');
+$('#selectRows tbody').innerHTML=monday.map((t,i)=>'<tr><td><label class="check" title="Включить заявку в сводку"><input type="checkbox" value="'+i+'">'+t.name+'</label></td><td>'+t.status+'</td><td>'+t.time+'</td><td>'+t.limit+'</td></tr>').join('');
+const checks=$$('#selectRows input');
+const introductions=['start','gradeText','flaw','last'].map(k=>[$('#'+k),$('#'+k).textContent]);
+$('#grade').onclick=()=>{
+ const problems=[];
+ for(const [i,t] of monday.entries()){
+   if(checks[i].checked!==(t.status==='Открыта'&&t.delay>0))
+    problems.push(t.status==='Закрыта'?'«Телефон» уже закрыт.':t.delay===0?'У «Принтера» срок ещё не превышен.':t.delay<0?'У «Сканера» ещё есть 20 минут.':'Добавьте «'+t.name+'». Просрочка составляет '+t.delay+' мин.');
+ }
+ $('#gradeText').textContent=problems.join(' ')||'Верно. Сначала «Почта» с просрочкой 32 минуты, затем «Сеть» с просрочкой 25 минут.';
+};
+$('#clear').onclick=()=>{checks.forEach(c=>c.checked=false);$('#gradeText').textContent=introductions[1][1]};
+const responses={
+ start:{net:'«Сеть» ждёт дольше, но её срок превышен на 25 минут. У «Почты» просрочка уже 32 минуты.',mail:'Верно. «Почта» опаздывает на 32 минуты. У «Сети» просрочка 25 минут.'},
+ flaw:{mail:'«Почта» открыта и уже на 32 минуты вышла за срок. Эту строку оставьте.',printer:'Верно. Ровно в срок просрочки нет. Если программа включает «Принтер», попросите сравнивать строго больше нуля.',net:'«Сеть» вышла за срок на 25 минут. Посмотрите, какая строка попала в отчёт ровно на границе.'},
+ last:{count:'Старый файл тоже содержит две строки. В понедельник первой должна быть «Почта», во вторник «Портал».',proof:'Верно. На двух сменах вы проверили и расчёт, и то, что программа заново получает данные.'}
+};
+const inputNames=['tickets.csv','limits.csv'];
+$('#trace').innerHTML=inputNames.map((name,i)=>'<details><summary title="Посмотреть пример запроса и ответа">'+(i+1)+'. read_file · '+name+'</summary><p>Python получил '+(i?'два норматива':'десять заявок за две смены')+'.</p><button data-read="'+name+'">Посмотреть файл</button></details>').join('');
+$('#pin').onclick=()=>openBox('Как закрепить версию','<ol><li>До открытия «Как задача» снова выберите «Подготовить запуск в чате» у проверенной версии в «Моих Python-сценариях».</li><li>Скопируйте всю команду из поля ввода. Отправлять её сейчас не нужно.</li><li>В черновике задачи вставьте эту команду вместо первых двух предложений текста для повторений. Следом добавьте «Передай параметр day со значением {{day}}». Оставьте инструкции о результате и ошибках.</li><li>После сохранения проверьте запуск за вторник. При смене версии замените команду в задаче.</li></ol>');
+function activate(k,v){for(const b of $$('[data-'+k+']'))b.setAttribute('aria-pressed',String(b.dataset[k]===v))}
+function day(v){
+ activate('day',v);$('#shift').innerHTML=result(v);
+ $('#shiftResult').textContent='Первой берём заявку «'+late(v)[0].name+'». За смену проверено пять строк.';
+}
+function reveal(visible){
+ $('#tue').hidden=!visible;
+ $('#reveal').textContent=visible?'Скрыть эталон':'Показать эталон вторника';
+ $('#reveal').setAttribute('aria-expanded',String(visible));
+}
+$('#reveal').onclick=()=>reveal($('#tue').hidden);
+const texts={
+ first:$('#brief').textContent+'\nВыполни код без изменений. Передай use_tools=true, parameters={"day":"Пн"} и result_contract={"files":["output/late.xlsx"]}. Не вызывай инструменты чтения вместо Python. Если возникнет ошибка, назови её и остановись. Ничего не отправляй коллегам.\n\n'+kit['main.py'],
+ fix:'Проверь, почему «Принтер» появился в отчёте при 240 минутах из 240. Исключи закрытые заявки и используй строгое превышение норматива. Не подставляй готовые результаты. Повтори расчёт за понедельник на тех же файлах и покажи исправленный Excel.',
+ job:$('#job').textContent,tuesday:$('#tuesday').textContent,...kit
+};
+const names={first:'Первый запуск с кодом',fix:'Если в отчёт попала заявка на границе срока',job:'Текст повторяемой задачи',tuesday:'Повтор за вторник'};
+function preview(key){
+ openBox(names[key]||key,'<div class="form-group"><label for="prompt">Текст для копирования</label><textarea id="prompt" readonly></textarea></div><div class="row"><button id="copyNow" class="primary">Копировать</button><small id="msg" role="status"></small></div>');
+ $('#prompt').value=texts[key];
+ $('#copyNow').onclick=async()=>{$('#prompt').select();$('#msg').textContent=await copy(texts[key])?'Скопировано.':'Нажмите Ctrl+C для копирования.'};
+}
+$('#files').onclick=()=>openBox('Учебные материалы','<div id="filesList">'+[...inputNames,'main.py'].map(k=>'<button data-file="'+k+'">Скачать '+k+'</button>').join('')+
+ ['first','tuesday','job'].map(k=>'<button data-read="'+k+'">'+names[k]+'</button>').join('')+'<button data-go="11">Сверить результаты за два дня</button></div>');
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if(d.go){modal.close();show(d.go)}
+ if(d.file)download(d.file,kit[d.file]);
+ if(d.read)preview(d.read);
+ if(d.copy){if(await copy(texts[d.copy]))say('Скопировано в буфер обмена.');else preview(d.copy)}
+ if('look' in d)openBox('Исходные таблицы',inputNames.map(k=>'<h2>'+k+'</h2><pre>'+kit[k]+'</pre>').join(''));
+ if(d.day)day(d.day);
+ for(const k of Object.keys(responses))if(d[k]){
+  activate(k,d[k]);$('#'+k).textContent=responses[k][d[k]];
+  if(innerWidth<=900)$('#'+k).scrollIntoView({block:'nearest'});
+ }
+});
+function reset(){
+ for(const [el,text] of introductions)el.textContent=text;
+ for(const k of Object.keys(responses))activate(k,null);
+ $('#clear').click();reveal(false);day('Пн');$$('#trace details').forEach(el=>el.open=false);
+}
+$('#restart').onclick=()=>{reset();show(1)};
+reset();
+for(const b of $$('button:not([title])'))b.title=b.textContent.trim();
+show(location.hash.slice(1));
+</script></body></html>
