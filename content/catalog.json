@@ -225,7 +225,7 @@
       "id": "sap-adt",
       "title": "SAP ADT",
       "icon": "🏭",
-      "description": "Чтение объектов ABAP через SAP ABAP Development Tools (ADT): поиск и пакеты, исходный код, словарь и CDS, транспорты, данные таблиц",
+      "description": "Чтение объектов ABAP через SAP ABAP Development Tools (ADT): поиск и пакеты, исходный код, словарь и CDS, транспорты, данные таблиц. В описании пакета есть инструкция для отдельного импорта «SAP · Практика» с 32 задачами.",
       "password": "camomile-sap-adt",
       "version": "1.0.0",
       "file": "sap-adt-1.0.0.json",
@@ -407,6 +407,22 @@
           "name": "xWiki: справочники таблиц"
         }
       ]
+    }
+  ],
+  "bundles": [
+    {
+      "id": "sap-practice",
+      "title": "SAP · Практика",
+      "version": "1.0.0",
+      "file": "sap-practice-1.0.0.json",
+      "password": "camomile-sap-practice",
+      "readme": "sap-practice.md",
+      "sections": [
+        "skills",
+        "prompts"
+      ],
+      "skills": 16,
+      "tasks": 32
     }
   ]
 }
