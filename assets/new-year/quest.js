@@ -42,8 +42,8 @@
   function render() {
     const clue = clues[step];
     stage.textContent = step < 3 ? 'Загадка ' + (step + 1) + ' из 3' : 'Секрет овечки';
-    riddle.textContent = clue?.text ?? 'Час без спешки';
-    tip.textContent = clue?.prompt ?? 'Овечка приберегла для вас час без звонков и срочных дел. С кем хочется его провести? Начните с двух слов. «Чай будешь?»';
+    riddle.textContent = clue?.text ?? 'Подарок, который нельзя завернуть';
+    tip.textContent = clue?.prompt ?? 'Овечка долго думала, что вам подарить. И выбрала то, что невозможно положить под ёлку, завернуть в бумагу и перевязать ленточкой. Время. Для себя, для близких, для маленьких радостей и больших мечтаний.';
     for (const button of items) {
       const index = clues.findIndex(c => c.item === button.dataset.item);
       button.disabled = index < step;

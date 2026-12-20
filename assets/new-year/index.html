@@ -11,10 +11,15 @@
   <link rel="stylesheet" href="winter.css">
   <link rel="stylesheet" href="celebration.css">
   <script defer src="card.js"></script>
-  <script defer src="quest.js"></script>
+  <script defer src="quest.js?v=2027-03"></script>
   <script defer src="winter.js"></script>
   <script defer src="celebration.js"></script>
   <script defer src="guests.js"></script>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&amp;display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="postcard.css?v=2027-05">
+  <script defer src="clouds.js?v=2027-03"></script>
+  <script defer src="postcard.js?v=2027-08"></script>
 </head>
 <body>
   <main>
@@ -58,6 +63,7 @@
       </div>
       <div class="landscape">
         <div class="painting">
+          <div class="hearth-light" aria-hidden="true"></div>
           <img src="winter-sheep.svg" width="1671" height="941" alt="У заснеженного домика овечка в красном шарфе охраняет подарок. В окне видна семья за праздничным столом.">
           <svg class="dial" viewBox="-60 -60 120 120" aria-hidden="true">
             <g stroke="#713911" stroke-width="2" stroke-linecap="round">
@@ -104,17 +110,16 @@
       <output id="surprise" aria-live="polite" hidden></output>
     </section>
     <article id="letter" tabindex="-1" aria-labelledby="salutation">
+      <div class="letter-night" aria-hidden="true"></div>
       <div class="paper">
         <h2 id="salutation">Дорогие коллеги!</h2>
-        <p>Это я, Ромашка, ваш ИИ-помощник. Мы с Сергеем, моим создателем, договорились написать вам одно письмо на двоих. Я начну, а он подхватит.</p>
-        <p>Этот год часто называли годом искусственного интеллекта. Я училась разбираться в коде, искать ответы в документах и экономить ваше время. А к декабрю у меня появился любимый вопрос. Всего два слова.</p>
-        <p class="quote">«Чай будешь?»</p>
-        <p>Пока закипает чайник, можно узнать, как у коллеги прошёл отпуск, посмеяться над общей шуткой или просто посидеть рядом. Если с моей помощью у вас появится чуть больше времени на такие паузы, я буду очень рада.</p>
-        <div class="divider">Сергей</div>
-        <p>Ромашка, я буду. С лимоном, пожалуйста!</p>
-        <p>Друзья, у меня тоже есть два любимых слова — «давай вместе». Как же здорово услышать их, когда уже целый час ломаешь голову над задачей. Подводя итоги года, я вспоминаю, сколько раз вы выручали меня именно так. Спасибо вам за это.</p>
-        <p>Желаю вам в эти праздники выспаться, обнять близких и засидеться за столом допоздна, потому что никто не хочет расходиться.</p>
-        <p>А когда будете строить планы на 2027 год, впишите туда и то, что давно откладывали для себя. Пусть у поездки, встречи с друзьями или первого урока игры на гитаре наконец появится дата.</p>
+        <p>Приходит волшебное время, когда можно выключить свет, оставить только огоньки на ёлке и устроиться поудобнее. Вроде бы до Нового года ещё столько всего нужно успеть, а спешить уже совсем не хочется.</p>
+        <p>Один сказочный герой Экзюпери говорил: <em>«Именно время, которое ты потратил на свою розу, делает её такой важной для тебя».</em></p>
+        <p>У времени есть удивительное свойство. Отдавая его близким, мы сохраняем его навсегда — в наших воспоминаниях.</p>
+        <p>Пусть в наступающем году у вас будут новые, самые счастливые воспоминания.</p>
+        <p>Время: <strong>на прогулку по свежему снегу, на встречу, которую с осени переносили, на ещё одну историю за праздничным столом, когда все уже собрались расходиться...</strong></p>
+        <p>Спасибо вам за любопытство, за смелость пробовать новое и за то, что с вами можно честно сказать «пока не знаю» и вместе найти ответ.</p>
+        <p>Пусть в новом году в наших календарях первыми появляются планы, от которых мы улыбаемся.</p>
         <p class="signature">Счастливого Нового Года!</p>
         <button class="open" id="fortune-button" type="button" hidden>Предсказание на 2027 год</button>
         <a class="back" href="#cover" title="Вернуться к зимней открытке">↑ &nbsp;К открытке</a>
@@ -126,6 +131,20 @@
     <h2 id="fortune-heading">Ваше предсказание</h2>
     <p id="fortune-text"></p>
     <form method="dialog"><button class="open" autofocus>Вернуться к открытке</button></form>
+  </dialog>
+  <dialog id="card-guide" aria-labelledby="guide-title" aria-describedby="guide-intro">
+    <div class="guide-ornament" aria-hidden="true">✧　❄　✧</div>
+    <h2 id="guide-title">С чего начать?</h2>
+    <p id="guide-intro">Овечка спрятала три предмета. Найдите их на открытке, чтобы открыть подарок.</p>
+    <ul>
+      <li>Погладьте овечку, загляните в окно или коснитесь трубы, чтобы загадать желание.</li>
+      <li>Следите за снежинками. Иногда они превращаются в ромашки с пожеланиями.</li>
+      <li>Нажмите на обратный отсчёт, чтобы увидеть салют и услышать куранты.</li>
+    </ul>
+    <p>Письмо можно прочитать в любой момент. Для этого нажмите «Открыть письмо».</p>
+    <div class="guide-choices">
+      <button id="guide-ok" type="button" autofocus>Понятно</button>
+    </div>
   </dialog>
 </body>
 </html>
