@@ -214,20 +214,118 @@
     return (days ? days + ' дн. ' : '') + fields.map(n => String(n).padStart(2, '0')).join(':');
   }
 
-  // Bell partials have independent decay times, from the hum to the short metallic strike.
+  const chimes = new Audio('chimes.wav');
+  chimes.preload = 'auto';
+  chimes.volume = .64;
   let bells;
   const beat = 1.65;
   const length = 11 * beat + 4.5;
+  const dial = cover.querySelector('.dial');
+  const greetingTitle = document.getElementById('greeting');
+  function matchYearSize() {
+    cover.style.setProperty('--title-height', getComputedStyle(greetingTitle).fontSize);
+  }
+  matchYearSize();
+  window.addEventListener('resize', matchYearSize);
+  if (window.ResizeObserver) new ResizeObserver(matchYearSize).observe(greetingTitle);
+  const enableAudio = document.getElementById('midnight-audio');
+  const salute = new Audio('lamb-audio/fireworks.wav');
+  salute.preload = 'auto';
+  const midnight = new Date(2027, 0, 1).getTime();
+  const minuteMs = 60000;
+  const leadMs = 10000;
+  const strikesAt = 20000;
+  const durationMs = minuteMs + length * 1000;
+  const intervalMs = (minuteMs - strikesAt) / 12;
+  let startedAt, phaseTimer, phase, live = false, dismissed = false;
+  const soundOn = () => document.getElementById('lamb-sound')?.getAttribute('aria-pressed') !== 'false';
+
+  function silence() {
+    enableAudio.hidden = true;
+    chimes.pause();
+    salute.pause();
+    salute.loop = false;
+    if (bells) bells.close().catch(() => {});
+    bells = null;
+  }
+
+  function soundSalute() {
+    if (!soundOn() || !active || phase !== 'salute') return;
+    salute.loop = true;
+    salute.volume = .31;
+    if (Number.isFinite(salute.duration) && salute.duration > 0) {
+      salute.currentTime = Math.max(0, Date.now() - startedAt - minuteMs) / 1000 % salute.duration;
+    }
+    salute.play().then(() => { enableAudio.hidden = true; }).catch(error => {
+      if (error.name === 'NotAllowedError' && active && phase === 'salute' && soundOn()) {
+        enableAudio.hidden = false;
+      }
+    });
+  }
+
+  // Zero is midnight. Play the first 20 recorded seconds over 30 wall seconds.
+  function bellPosition(elapsed) {
+    return elapsed < strikesAt
+      ? Math.max(0, elapsed + leadMs) / 1500
+      : elapsed / 1000;
+  }
+  function setBellSpeed(elapsed) {
+    chimes.preservesPitch = true;
+    chimes.playbackRate = elapsed < strikesAt ? 2 / 3 : 1;
+  }
   function ringBells() {
-    if (!window.AudioContext) return;
+    if (!soundOn() || !active || phase !== 'ringing') return;
+    // A card opened while the local recordings are being installed can recover on replay.
+    if (chimes.error) chimes.load();
+    const sceneStart = startedAt;
+    setBellSpeed(Date.now() - sceneStart);
+    const valid = () => active && startedAt === sceneStart && phase === 'ringing' && soundOn();
+    const align = () => {
+      if (!valid()) return;
+      setBellSpeed(Date.now() - sceneStart);
+      const elapsed = bellPosition(Date.now() - sceneStart);
+      if (elapsed < 60 && Math.abs(chimes.currentTime - elapsed) > .12) chimes.currentTime = elapsed;
+    };
+    if (chimes.readyState >= 1) {
+      chimes.currentTime = bellPosition(Date.now() - sceneStart);
+    } else {
+      chimes.addEventListener('loadedmetadata', align, {once: true});
+    }
+    chimes.play().then(() => {
+      if (!valid()) return;
+      enableAudio.hidden = true;
+      align();
+    }).catch(error => {
+      if (!valid() || error.name === 'AbortError') return;
+      if (error.name === 'NotAllowedError') enableAudio.hidden = false;
+      else fallbackBells();
+    });
+  }
+
+  // Older offline copies can lack the sampled soundtrack.
+  function fallbackBells() {
+    if (!window.AudioContext || !soundOn() || !active || phase !== 'ringing') return;
     try {
-      bells = new AudioContext();
+      if (!bells) bells = new AudioContext();
       const ctx = bells;
-      const start = ctx.currentTime + .06;
+      if (ctx.state !== 'running') {
+        enableAudio.hidden = false;
+        ctx.onstatechange = () => {
+          if (bells === ctx && ctx.state === 'running') fallbackBells();
+        };
+        ctx.resume().catch(() => {});
+        return;
+      }
+      ctx.onstatechange = null;
+      enableAudio.hidden = true;
+      const elapsed = Date.now() - startedAt;
+      const start = ctx.currentTime - elapsed / 1000;
       const partials = [[.5,.045,4.2],[1,.09,3.8],[1.194,.038,2.9],[1.51,.021,2.1],
         [2,.031,1.7],[2.75,.017,.9],[3.02,.013,.62],[4.18,.009,.32],[5.3,.005,.14]];
       for (let strike = 0; strike < 12; strike++) {
-        const at = start + strike * beat;
+        const offset = strikesAt + strike * intervalMs;
+        if (offset < elapsed - 250) continue;
+        const at = Math.max(ctx.currentTime, start + offset / 1000);
         for (const [ratio, amplitude, decay] of partials) {
           const tone = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -240,19 +338,18 @@
           tone.stop(at + decay);
         }
       }
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     } catch { /* Visual celebration also works when the device blocks audio. */ }
   }
 
   let raf, endTimer;
-  function fireworks() {
+  function fireworks(offset) {
     const ctx = canvas.getContext('2d');
     if (!ctx || calm.matches) return;
     canvas.hidden = false;
-    const start = performance.now();
+    const start = performance.now() - offset;
     const colors = ['#ffe2a0','#93eaff','#ffd7ee','#fff5d4','#a2ffdc'];
     const particles = [];
-    let last = 0, index = 0, w, h;
+    let last = offset / 1000, index = Math.floor(last / beat), w, h;
     function frame(now) {
       if (calm.matches || document.hidden) { canvas.hidden = true; return; }
       if (w !== canvas.clientWidth || h !== canvas.clientHeight) {
@@ -305,45 +402,166 @@
 
   const caption = countdown.querySelector('small');
   const display = countdown.querySelector('time');
-  const previewTitle = 'Посмотреть салют и послушать двенадцать ударов курантов';
+  const previewTitle = 'Послушать куранты и посмотреть салют';
   let active = false;
   function stop() {
+    clearTimeout(phaseTimer);
     clearTimeout(endTimer);
     cancelAnimationFrame(raf);
     canvas.hidden = true;
-    if (bells) bells.close().catch(() => {});
-    bells = null;
+    silence();
+    dial.classList.remove('striking');
+    dial.classList.toggle('chimes', Math.abs(Date.now() - midnight) < minuteMs);
+    phase = '';
+    live = false;
     active = false;
     countdown.setAttribute('aria-pressed', 'false');
     countdown.title = previewTitle;
     cover.classList.remove('celebrating');
+    cover.classList.toggle('year-arrived', Date.now() >= midnight);
+    cover.dispatchEvent(new Event('goat-party-end'));
   }
-  function celebrate() {
+  function advance() {
+    if (!active) return;
+    clearTimeout(phaseTimer);
+    const elapsed = Date.now() - startedAt;
+    if (elapsed < -leadMs || elapsed >= durationMs) return stop();
+    if (elapsed >= 0 && !cover.classList.contains('celebrating')) {
+      cover.classList.add('year-arrived', 'celebrating');
+      // On a direct visit after midnight, the goat script may still be loading.
+      const greet = () => {
+        if (active && Date.now() - startedAt < minuteMs) {
+          cover.dispatchEvent(new CustomEvent('goat-party', {detail: startedAt}));
+        }
+      };
+      if (document.getElementById('lamb-sound')) greet();
+      else document.addEventListener('DOMContentLoaded', greet, {once: true});
+    }
+    if (elapsed < minuteMs) {
+      const next = elapsed < 0 ? 0 : elapsed < strikesAt ? strikesAt : minuteMs;
+      phaseTimer = setTimeout(advance, next - elapsed);
+      if (phase === 'ringing') {
+        setBellSpeed(elapsed);
+        return;
+      }
+      phase = 'ringing';
+      dial.style.setProperty('--bell-phase', -(elapsed + leadMs) + 'ms');
+      dial.classList.add('chimes', 'striking');
+      ringBells();
+    } else if (phase !== 'salute') {
+      cover.dispatchEvent(new Event('goat-party-end'));
+      silence();
+      dial.classList.remove('striking', 'chimes');
+      phase = 'salute';
+      fireworks(elapsed - minuteMs);
+      soundSalute();
+    }
+  }
+
+  function celebrate(at) {
     if (active) stop();
     if (music.getAttribute('aria-pressed') === 'true') music.click();
+    startedAt = at;
+    live = at === midnight;
     active = true;
     countdown.title = 'Остановить куранты и салют';
     countdown.setAttribute('aria-pressed', 'true');
-    cover.classList.add('celebrating');
-    endTimer = setTimeout(stop, length * 1000);
-    fireworks();
-    ringBells();
+    endTimer = setTimeout(stop, Math.max(0, startedAt + durationMs - Date.now()));
+    advance();
   }
-  countdown.onclick = () => active ? stop() : celebrate();
-  music.addEventListener('click', () => { if (active) stop(); });
+
+  function dismiss() {
+    if (live) dismissed = true;
+    stop();
+  }
+
+  function playPhase() {
+    if (phase === 'ringing') ringBells();
+    else if (phase === 'salute') soundSalute();
+  }
+  enableAudio.onclick = playPhase;
+  cover.addEventListener('effectschange', () => {
+    if (!soundOn()) silence();
+    else if (active) playPhase();
+  });
+  countdown.onclick = () => {
+    if (active) return dismiss();
+    const now = Date.now();
+    const inShow = now >= midnight - leadMs && now < midnight + durationMs;
+    dismissed = false;
+    celebrate(inShow ? midnight : now + leadMs);
+  };
+  music.addEventListener('click', () => { if (active) dismiss(); });
+
+  // One timer targets the calendar boundary. tick() also catches sleep and tab restoration.
+  let wakeTimer;
+  function syncShow() {
+    if (document.hidden) return;
+    const remaining = midnight - Date.now();
+    const before = remaining > 0 && remaining <= minuteMs;
+    const during = remaining <= 0 && remaining > -minuteMs;
+    dial.classList.toggle('chimes', before || during || phase === 'ringing');
+    if (remaining > leadMs) {
+      if (live) stop();
+      dismissed = false;
+      const next = before ? remaining - leadMs : remaining - minuteMs;
+      if (!wakeTimer || next < 2000) {
+        clearTimeout(wakeTimer);
+        wakeTimer = setTimeout(() => {
+          wakeTimer = null;
+          syncShow();
+        }, Math.min(next, 3600000));
+      }
+    } else if (remaining > -durationMs && !dismissed) {
+      if (!live) celebrate(midnight);
+      else if (phase === 'ringing' && remaining <= -minuteMs) advance();
+    } else if (live) stop();
+    cover.classList.toggle('year-arrived', remaining <= 0 || (active && Date.now() >= startedAt));
+  }
   countdown.hidden = false;
-  let previous, welcomed = false, lightingMinute;
+  // Local calendar days, including when a guest leaves the card open overnight.
+  const dayWishes = [
+    'Время обниматься!', 'Время выспаться!', 'Время для друзей!',
+    'Время гулять!', 'Время печь пирог!', 'Время для сказок!',
+    'Время для семьи!', 'Время мечтать!', 'Время для себя!',
+    'Время позвонить!', 'Время смеяться!', 'Время для книг!',
+    'Время удивлять!', 'Время для чудес!', 'Время танцевать!',
+    'Время для кино!', 'Время творить!', 'Время для писем!',
+    'Время для встреч!', 'Время заварить чай!', 'Время слушать!',
+    'Время для игр!', 'Время петь!', 'Время для фото!',
+    'Время замедлиться!', 'Время для хобби!', 'Время рисовать!',
+    'Время для планов!', 'Время радоваться!', 'Время для гостей!',
+    'Время любить!'
+  ];
+  const dayFormat = new Intl.DateTimeFormat('ru-RU', {day: 'numeric', month: 'long'});
+  let shownDay;
+  function showDay(now) {
+    const day = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    if (day === shownDay) return;
+    shownDay = day;
+    const index = (day - Date.UTC(2027, 0, 1)) / 86400000;
+    caption.textContent = dayFormat.format(now);
+    display.textContent = dayWishes[index % dayWishes.length];
+    display.dateTime = new Date(day).toISOString().slice(0, 10);
+    countdown.classList.add('wish-of-the-day');
+  }
+  let lightingMinute;
   function tick() {
     if (document.hidden) return;
     const now = new Date();
-    const ms = new Date(2027, 0, 1).getTime() - now.getTime();
-    caption.textContent = ms > 0 ? 'До 2027 года' : '2027 год наступил!';
-    display.textContent = ms > 0 ? timeLeft(ms) : 'Куранты и салют';
-    if (!welcomed && ms <= 0 && ms > -60000 && (previous === undefined || previous > 0)) {
-      welcomed = true;
-      celebrate();
+    const ms = midnight - now.getTime();
+    if (ms > 0) {
+      if (shownDay !== undefined) {
+        shownDay = undefined;
+        countdown.classList.remove('wish-of-the-day');
+        display.removeAttribute('datetime');
+      }
+      caption.textContent = 'До 2027 года';
+      display.textContent = timeLeft(ms);
+    } else {
+      showDay(now);
     }
-    previous = ms;
+    syncShow();
     const minute = now.getHours() * 60 + now.getMinutes();
     if (lightingMinute !== minute) {
       lightingMinute = minute;
@@ -359,4 +577,5 @@
     else tick();
   });
   window.addEventListener('pagehide', stop);
+  window.addEventListener('pageshow', tick);
 })();

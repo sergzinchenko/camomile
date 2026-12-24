@@ -1,0 +1,82 @@
+/* The reaction layer is decorative. All hit targets stay on the original artwork. */
+#cover #lamb-sound {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #fff0c575;
+  color: #ffe3a2;
+  background: #051834d9;
+  cursor: pointer;
+}
+#lamb-sound svg { width: 22px; height: 22px; }
+#lamb-sound[aria-pressed="false"] .waves,
+#lamb-sound[aria-pressed="true"] .mute { display: none; }
+#cover #lamb-sound[aria-pressed="false"] { color: #efe7db; }
+#cover #lamb-sound:hover, #cover #lamb-sound:focus-visible { box-shadow: 0 0 16px #fbc06888; }
+#cover [data-secret="sheep"] { -webkit-touch-callout: none; user-select: none; }
+@media (max-width: 500px) {
+  #cover header { gap: 4px; }
+  #cover header .controls { gap: 4px; }
+  #cover #lamb-sound { width: 38px; min-width: 38px; height: 38px; }
+}
+#cover .lamb-fx {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 20;
+}
+#cover .lamb-wish {
+  position: absolute;
+  display: block;
+  inset: auto;
+  width: max-content;
+  max-width: min(76vw, 296px);
+  box-sizing: border-box;
+  padding: 10px 19px 12px;
+  border: 1px solid #fff2cc;
+  border-radius: 24px 24px 6px 24px;
+  background: radial-gradient(ellipse at 40% 40%, #fffef7, #ffedc9);
+  box-shadow: 0 4px 22px #09173270, 0 0 20px #ffc16670;
+  color: #643a22;
+  font: 600 clamp(21px, 2vw, 27px)/1.12 "Caveat", "Segoe Print", cursive;
+  text-shadow: none;
+  text-align: center;
+  text-wrap: balance;
+  z-index: 2;
+  opacity: 0;
+  transform: translateY(6px) scale(.96);
+  transform-origin: 70% bottom;
+  transition: opacity .32s, transform .38s;
+}
+#cover .lamb-wish.visible { opacity: 1; transform: none; }
+.lamb-flake {
+  position: absolute;
+  width: 1em;
+  height: 1em;
+  color: #fffaf0;
+  font: bold 20px/1 Georgia, serif;
+  text-shadow: 0 0 5px white, 0 0 14px #f8cc6f;
+}
+.lamb-flake img {
+  position: absolute;
+  inset: -25%;
+  width: 150%;
+  height: 150%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 5px #fff3bd) drop-shadow(0 0 9px #f6a82e);
+  animation: lamb-bloom 1.65s ease both;
+}
+@keyframes lamb-bloom {
+  0%, 24% { opacity: 0; transform: scale(.2) rotate(-35deg); }
+  46% { opacity: 1; transform: scale(1.2) rotate(5deg); }
+  100% { opacity: 1; transform: scale(.96) rotate(33deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #cover .lamb-wish { transition: none; }
+  .lamb-flake { display: none; }
+}

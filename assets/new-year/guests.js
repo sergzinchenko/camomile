@@ -38,7 +38,8 @@
   const ease = k => k * k * (3 - 2 * k);
   const firstHour = date => date.getFullYear() === 2027 && date.getMonth() === 0 &&
     date.getDate() === 1 && date.getHours() === 0;
-  let lamb, guests, start = null, pet = -Infinity, timer, visible = true;
+  let goat, guests, start = null, pet = -Infinity, timer, visible = true;
+  let reaction = '';
   const people = [
     // window x, head y, final x, boots y, height, start time
     [1043, 532, 1003, 750, 162, 1.1],
@@ -61,36 +62,56 @@
   }
 
   // The hero frames share a baseline. The key stays in reach during the quest.
-  function drawLamb(time, party) {
+  function drawGoat(time, party) {
     const sinceTap = time - pet;
     const active = !calm.matches && quest.hidden;
-    const phase = sinceTap < 3.4 ? 6.35 + sinceTap : time % 16;
-    let pose = 0, jump = 0;
+    const phase = cover.classList.contains('celebrating') ? 5 : time % 16;
+    let pose = 0, jump = 0, tilt = 0;
     if (active) {
-      if (phase > 1.65 && phase < 1.84) pose = 1;
-      else if (phase >= 3 && phase < 5.25) pose = 2;
-      else if (phase >= 5.25 && phase < 6.35) pose = 3;
-      else if (phase >= 6.35 && phase < 6.8) pose = 4;
-      else if (phase >= 6.8 && phase < 11.6) pose = 5;
-      else if (phase >= 11.6 && phase < 13.3) pose = 7;
-      else if (phase >= 13.3 && phase < 13.7) pose = 4;
-      else if (phase > 14.7 && phase < 14.86) pose = 1;
-      const hop = sinceTap < 3.4 ? sinceTap - .6 :
-        party >= 7 && party < 9 ? party - 7.5 : phase - 8.1;
+      if (phase >= 2 && phase < 3.6) pose = 1;
+      else if (phase >= 4 && phase < 6) pose = 2;
+      else if (phase >= 6.5 && phase < 11) pose = 5;
+      else if (phase >= 12 && phase < 14.5) pose = 6;
+      let hop = party >= 7 && party < 9 ? party - 7.5 : phase - 8.1;
+      if (reaction && sinceTap < 3.4) {
+        hop = -1;
+        if (reaction === 'greeting') {
+          // A greeting, a hop and a curious tilt towards the guests.
+          pose = sinceTap < .7 ? 3 : sinceTap < 1.65 ? 5 : sinceTap < 2.7 ? 1 : 0;
+          hop = sinceTap - .7;
+          if (sinceTap > 1.65) tilt = .065 * Math.sin((sinceTap - 1.65) * 4);
+        } else if (reaction === 'sleep' || reaction === 'cuddle') pose = 6;
+        else if (reaction === 'sneeze') {
+          pose = sinceTap < .7 ? 7 : 5;
+          tilt = .14 * Math.sin(sinceTap * 9) * Math.max(0, 1 - sinceTap);
+        } else if (reaction === 'shake') {
+          pose = 1;
+          tilt = Math.sin(sinceTap * 27) * .095 * Math.max(0, 1 - sinceTap / 1.1);
+        } else if (reaction === 'jump' || reaction === 'midnight') {
+          pose = 5;
+          hop = sinceTap;
+        } else if (reaction === 'hello') {
+          pose = sinceTap < 1.2 ? 3 : 1;
+        } else pose = reaction === 'pet' ? 7 : 1;
+      }
       if (hop >= 0 && hop < .8) {
-        pose = 6;
+        pose = 4;
         jump = 4 * (hop / .8) * (1 - hop / .8);
       }
     }
-    const standing = pose >= 4;
-    const size = standing ? 232 : 242;
+    const size = pose === 4 ? 248 : 232;
     const x = 1440 - jump * 22;
     const y = 839 - jump * 65;
     shade(1443, 832, 114 - 26 * jump, 22 - 7 * jump);
-    const col = pose % 4;
-    const base = standing ? 845 : 395;
-    ctx.drawImage(lamb, col * 443.5 + 2, base - 393, 439, 395,
-      x - size / 2, y - size * 393 / 439, size, size * 395 / 439);
+    // The hooves and the curled-up sleeping pose have different baselines.
+    const baseline = [416, 413, 415, 416, 366, 417, 359, 416][pose];
+    const cell = goat.width / 4;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(tilt);
+    ctx.drawImage(goat, (pose % 4) * cell, Math.floor(pose / 4) * cell, cell, cell,
+      -size / 2, -baseline * size / cell, size, size);
+    ctx.restore();
   }
 
   function person(i, frame, x, feet, height, flip) {
@@ -198,23 +219,22 @@
     ctx.clearRect(919, 423, 752, 518);
     indoors(stillTime, party);
     outdoors(stillTime, party);
-    drawLamb(time, party);
+    drawGoat(time, party);
     const moving = (party >= 0 && party < 8.6) || time - pet < 3.5 || time % 16 < 9 && time % 16 > 8;
     timer = setTimeout(draw, calm.matches ? 1000 : moving ? 40 : 125);
   }
 
-  Promise.all([load('cottage.svg'), sheet('lamb-poses.svg'), sheet('winter-guests.svg')])
-    .then(([background, sheep, team]) => {
-      lamb = sheep;
+  Promise.all([still.decode(), sheet('goat-poses.svg'), sheet('winter-guests.svg')])
+    .then(([, kid, team]) => {
+      goat = kid;
       guests = team;
-      still.replaceWith(background);
-      background.alt = still.alt;
-      background.after(canvas);
+      scene.querySelector('.goat-still').replaceWith(canvas);
       draw();
       new MutationObserver(draw).observe(cover, {attributes:true, attributeFilter:['class']});
       document.addEventListener('visibilitychange', draw);
       calm.addEventListener('change', draw);
-      cover.querySelector('[data-secret="sheep"]').addEventListener('click', () => {
+      cover.addEventListener('goat-reaction', event => {
+        reaction = event.detail;
         pet = performance.now() / 1000;
         draw();
       });

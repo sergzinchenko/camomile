@@ -1,0 +1,84 @@
+/* The regular clock and the chimes use the same time and pivot. */
+.dial :is(.chime-face, .chime-hand, .chime-star) { display: none; }
+.dial.chimes :is(.chime-face, .chime-hand, .chime-star) { display: inline; }
+.dial.chimes :is(.plain-hand, #second-hand),
+.dial.chimes > circle { display: none; }
+.dial.chimes {
+  width: 8.15%;
+  filter: drop-shadow(0 1px 2px #4e200e) drop-shadow(0 0 4px #ffc75699);
+}
+.dial.chimes .chime-hand {
+  stroke: #ffe797;
+  stroke-linejoin: round;
+  filter: drop-shadow(.6px 1px .7px #03060d);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dial.chimes.striking {
+    animation: quarter-light 7.5s var(--bell-phase) ease-out 4,
+      hour-light calc(40s / 12) calc(30s + var(--bell-phase)) ease-out 12;
+  }
+}
+@keyframes quarter-light {
+  24%, 65% { filter: drop-shadow(0 0 7px #ffe19e); }
+}
+@keyframes hour-light {
+  0%, 74%, 100% { filter: drop-shadow(0 0 4px #ffc75699); }
+  6% { filter: drop-shadow(0 0 9px #fff3b7) drop-shadow(0 0 15px #ffa330); }
+}
+/* Only the date on the main greeting grows, never the puzzle counter. */
+#cover .greeting > .year {
+  line-height: 1.15;
+  transition: font-size 3.8s ease-in-out, letter-spacing 3.8s ease-in-out,
+              text-shadow 3.8s ease, gap 3.8s ease;
+}
+#cover.year-arrived .greeting > .year {
+  font-size: var(--title-height, min(6.6vw, 14svh, 150px));
+  letter-spacing: .045em;
+  gap: .22em;
+  text-shadow: 0 2px 6px #301f29, 0 0 .36em #ffbf5573;
+}
+#cover.year-arrived .greeting > .year::after { margin-left: -.045em; }
+#cover .greeting > .year::after { transition: margin-left 3.8s ease; }
+@media (prefers-reduced-motion: reduce) {
+  #cover .greeting > .year, #cover .greeting > .year::after { transition: none; }
+}
+
+.goat-still {
+  position: absolute;
+  left: 79.23%;
+  top: 66.05%;
+  width: 13.88%;
+  aspect-ratio: 1;
+  background: url('goat-poses.svg') left top / 400% 200% no-repeat;
+  pointer-events: none;
+}
+#objects [data-item=key] { left: 86.1%; top: 81%; }
+#objects [data-item=key]:not(.found)::after {
+  content: "";
+  position: absolute;
+  width: 41%;
+  aspect-ratio: 1;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(18deg);
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 54'%3E%3Cg fill='none' stroke='%23763306' stroke-linejoin='round' stroke-width='8'%3E%3Cpath d='m22 22 23 23 6-6m-15-3 6-6'/%3E%3Ccircle cx='15' cy='15' r='10'/%3E%3C/g%3E%3Cg stroke='%23ffe18a' stroke-width='5' stroke-linejoin='round' fill='none'%3E%3Cpath d='m22 22 23 23 6-6m-15-3 6-6'/%3E%3Ccircle cx='15' cy='15' r='10'/%3E%3C/g%3E%3C/svg%3E");
+  filter: drop-shadow(0 1px 2px #773609);
+  pointer-events: none;
+}
+#midnight-audio[hidden] { display: none; }
+#midnight-audio {
+  position: absolute;
+  z-index: 20;
+  top: max(4.75rem, calc(env(safe-area-inset-top) + 3.75rem));
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid #ffdb91a6;
+  border-radius: 2rem;
+  padding: .6rem 1rem;
+  color: #ffedc8;
+  background: #0c2348ed;
+  font: inherit;
+  font-size: .96rem;
+  white-space: nowrap;
+  cursor: pointer;
+}

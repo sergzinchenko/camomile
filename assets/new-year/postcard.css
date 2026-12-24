@@ -160,6 +160,26 @@
 @keyframes window-light { from { opacity: .46; } to { opacity: .95; } }
 @keyframes unfold-paper { from { opacity: 0; transform: translateY(9px); } }
 
+/* Keep the label, days and digits equally legible. Reserve mobile space for the controls. */
+#cover #countdown,
+#cover #countdown :is(small, time, span, b, strong) {
+  font: 600 clamp(14px, 1.35vw, 18px)/1.28 "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+}
+#cover #countdown.wish-of-the-day time {
+  white-space: normal;
+  text-wrap: balance;
+}
+@media (max-width: 500px) {
+  #cover #countdown,
+  #cover #countdown :is(small, time, span, b, strong) {
+    font-size: clamp(12px, 3.55vw, 15px);
+  }
+  #cover #countdown { min-width: 0; }
+  #cover #countdown.wish-of-the-day time { max-width: 11em; }
+}
+
 /* Handwritten letter. Keep controls in the regular UI typeface. */
 #letter .paper {
   --hand: "Caveat", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
